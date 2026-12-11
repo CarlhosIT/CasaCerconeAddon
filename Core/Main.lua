@@ -16,6 +16,8 @@ local chat = LibChatMessage("|cFF0020Valk Addon|r", "|cFF0020CA|r")
 function ValkAddon.OnAddOnLoaded(eventCode, addOnName)
   if(addOnName ~= ValkAddon.name) then return end
   EVENT_MANAGER:UnregisterForEvent(ValkAddon.name, EVENT_ADD_ON_LOADED)
+  ValkAddon.AjustarGrimorioAPantalla()
+  EVENT_MANAGER:RegisterForEvent(ValkAddon.name, EVENT_SCREEN_RESIZED, ValkAddon.AjustarGrimorioAPantalla)
   ValkAddon.InitWindowPositions()
   ValkAddon.ClosePjUI()
   ValkAddon.haveDuelUI = false

@@ -16,6 +16,62 @@ local Assets = {{"Hoja de la Noche", "CerconeAddon/Assets/Grimoire/NB.dds"}, {"A
           {"Linaje Cercone", "CerconeAddon/Assets/Grimoire/Linaje_Cercone.dds"},
           {"Habilidades de la orden", "CerconeAddon/Assets/Grimoire/Habilidades_de_la_Orden.dds"}}
 
+-- Tamaño del grimorio en el XML (el dds es 984x908; se agranda a 1346x1242 manteniendo la proporción, el ancho en el que se diseñó el contenido)
+local LIBRO_ANCHO = 1346
+local LIBRO_ALTO = 1242
+
+-- Ajusta el grimorio a la pantalla: nunca más grande que su tamaño original,
+-- y más pequño solo si no cabe en el 90% de la pantalla
+function ValkAddon.AjustarGrimorioAPantalla()
+    local margen = 0.9
+    local escala = math.min(
+        1,
+        (GuiRoot:GetWidth() * margen) / LIBRO_ANCHO,
+        (GuiRoot:GetHeight() * margen) / LIBRO_ALTO
+    )
+
+    for _, nombre in ipairs({ "Grimorio", "GrimorioIndice" }) do
+        local ventana = GetControl(nombre)
+        if ventana then
+            ventana:SetScale(escala)
+        end
+    end
+end
+
+-- Texto de cada cinta inferior del libro (zona del XML -> texto y tamaño de letra).
+-- Solo mayúsculas sin acentos: cada letra ocupa un byte.
+local CINTAS = {
+    Grimorio_CintaIndice   = { texto = "INDICE",   tamLetra = 20 },
+    Grimorio_CintaMisiones = { texto = "MISIONES", tamLetra = 16 },
+    Indice_CintaIndice     = { texto = "INDICE",   tamLetra = 20 },
+    Indice_CintaMisiones   = { texto = "MISIONES", tamLetra = 16 },
+}
+local FUENTE_CINTAS = "$(STONE_TABLET_FONT)"
+
+-- Crea (la primera vez) una etiqueta por letra y las reparte a lo alto de la zona,
+-- así la distancia entre letras es exacta y no depende del interlineado de la fuente
+local function EscribirCintas()
+    for nombreZona, cinta in pairs(CINTAS) do
+        local zona = GetControl(nombreZona)
+        if zona then
+            local altoLetra = zona:GetHeight() / #cinta.texto
+            for i = 1, #cinta.texto do
+                local nombreLetra = nombreZona .. "Letra" .. i
+                local letra = GetControl(nombreLetra) or WINDOW_MANAGER:CreateControl(nombreLetra, zona, CT_LABEL)
+                letra:SetFont(FUENTE_CINTAS .. "|" .. cinta.tamLetra .. "|soft-shadow-thick")
+                letra:SetColor(1, 1, 1, 1)
+                letra:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+                letra:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+                letra:SetDimensions(zona:GetWidth(), altoLetra)
+                letra:ClearAnchors()
+                letra:SetAnchor(TOP, zona, TOP, 0, (i - 1) * altoLetra)
+                letra:SetText(cinta.texto:sub(i, i))
+            end
+        end
+    end
+end
+
+
 -- Función para formatear la descripción en varias líneas
 function ValkAddon.FormatDescriptionMultiline(description)
     if not description then
@@ -46,6 +102,24 @@ function ValkAddon.SelectLogoNTitle(title)
     GetControl("GrimorioTitulo"):SetText(title)
 end
 
+-- Tamaños de letra de las páginas: deben coincidir con los de Grimorio.xml
+local TAM_DESCRIPCION = 21
+local TAM_VALORES = 19
+-- Espacio libre debajo de cada descripción y de cada bloque de valores
+local ESPACIO_DESCRIPCION = 12
+local ESPACIO_VALORES = 18
+
+-- Estima la altura que ocupará un texto que se parte en líneas automáticamente.
+-- En ANTIQUE_FONT cada carácter mide ~0.43 veces el tamaño de letra y cada línea ~1.25 veces.
+local function EstimarAlturaTexto(texto, ancho, tamLetra)
+    local caracteresPorLinea = math.max(1, math.floor(ancho / (tamLetra * 0.43)))
+    local lineas = 0
+    for linea in (texto .. "\n"):gmatch("(.-)\n") do
+        lineas = lineas + math.max(1, math.ceil(#linea / caracteresPorLinea))
+    end
+    return lineas * tamLetra * 1.25
+end
+
 function ValkAddon.AssignText(item, i)
     -- Controles
     local subtitleControl = GetControl("GrimorioNombreRama" .. i)
@@ -55,15 +129,14 @@ function ValkAddon.AssignText(item, i)
     -- Formateamos el texto de la descripción con color
     local description = ValkAddon.FormatDescriptionMultiline(item.Descripcion)
 
-    -- Verificamos el tamaño de la descripción y valores para cambiar las dimensiones del control
-    local descLength = string.len(description)
-    local valLength = string.len(item.Valores or "")
-
+    -- La altura de cada bloque depende del largo de su texto, así el siguiente bloque empieza justo debajo
     local descXmlWidth = descriptionControl:GetWidth()
     local valXmlWidth = valuesControl:GetWidth()
 
-    descriptionControl:SetDimensions(descXmlWidth, descLength >= 240 and 150 or 110)
-    valuesControl:SetDimensions(valXmlWidth, valLength >= 390 and 180 or 60)
+    descriptionControl:SetDimensions(descXmlWidth,
+        EstimarAlturaTexto(item.Descripcion or "", descXmlWidth, TAM_DESCRIPCION) + ESPACIO_DESCRIPCION)
+    valuesControl:SetDimensions(valXmlWidth,
+        EstimarAlturaTexto(item.Valores or "", valXmlWidth, TAM_VALORES) + ESPACIO_VALORES)
 
     -- Asignamos el texto a los controles
     if i == 1 or i == 4 then
@@ -176,7 +249,7 @@ function ValkAddon.ShowGrimorioPage(title, vista)
         grimoire:ClearAnchors()
         grimoire:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimIndex:GetLeft(), grimIndex:GetTop())
     end
-    
+
     grimoire:SetHidden(false)
 end
 
@@ -191,6 +264,29 @@ function ValkAddon.BackToIndex()
     grimoire:SetHidden(true)
     grimIndex:SetHidden(false)
     ValkAddon.ShowGrimorio()
+end
+
+-- Cinta MISIONES: cierra el grimorio (índice o página de un tema) y abre el tablón
+function ValkAddon.IrAlTablon()
+    local grimoire = GetControl("Grimorio")
+    local grimIndex = GetControl("GrimorioIndice")
+
+    -- Si estaba en una página, el índice se reabrirá donde quedó la página
+    if not grimoire:IsHidden() then
+        grimIndex:ClearAnchors()
+        grimIndex:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimoire:GetLeft(), grimoire:GetTop())
+        ValkAddon.vars.windows["GrimorioIndice"] = { left = grimoire:GetLeft(), top = grimoire:GetTop() }
+    end
+
+    grimoire:SetHidden(true)
+    grimIndex:SetHidden(true)
+    PlaySound("BOOK_CLOSE")
+
+    -- ArbriTablon abre o cierra: solo se llama si el tablón está cerrado, para que siempre lo abra
+    local tablon = GetControl("Tablon")
+    if tablon and tablon:IsHidden() then
+        ValkAddon.ArbriTablon()
+    end
 end
 
 local function CalculatePagesPerTitle(currentTitle)
@@ -215,6 +311,8 @@ local function CalculatePagesPerTitle(currentTitle)
 end
 
 function ValkAddon.ShowGrimorio()
+    EscribirCintas()
+
     local indexData = ValkGrimoireData
     if not indexData or #indexData == 0 then
         d("No hay datos para mostrar en el índice")
