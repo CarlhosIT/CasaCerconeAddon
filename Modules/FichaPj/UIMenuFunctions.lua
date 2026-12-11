@@ -18,10 +18,6 @@ local Siglas = {
   ["SO"] = "CerconeAddon/Assets/Scroll/Academy/AcademiaSO.dds",
   ["TE"] = "CerconeAddon/Assets/Scroll/Academy/AcademiaTE.dds",
   ["WA"] = "CerconeAddon/Assets/Scroll/Academy/AcademiaWA.dds",
-  ["SAN"] = "CerconeAddon/Assets/Scroll/Academy/Sanguinaris.dds",
-  ["CUS"] = "CerconeAddon/Assets/Scroll/Academy/Custode.dds",
-  ["INQ"] = "CerconeAddon/Assets/Scroll/Academy/Inquisidores.dds",
-  ["FRU"] = "CerconeAddon/Assets/Scroll/Academy/Frumentari.dds",
 }
 
 function ValkAddon.AcademyInfo()
@@ -30,7 +26,6 @@ function ValkAddon.AcademyInfo()
       "MarkWar1", "MarkWar2", "MarkWar3", "MarkWar4", "MarkWar5", "MarkWar6", "MarkWar7", "MarkWar8", "MarkWar9",
       "MarkProf1", "MarkProf2", "MarkProf3",
       "MarkL1", "MarkL2", "MarkL3",
-      "MarkOrden1",
     }
 
     local insigniaTexs = {
@@ -88,19 +83,6 @@ function ValkAddon.AcademyInfo()
     end
   end
 
-  local function SetOrderTexture(orderName)
-    local mark = WINDOW_MANAGER:GetControlByName("MarkOrden1")
-    if orderName ~= "" then
-      local ucItem = string.upper(orderName)
-      local texturePath = Siglas[ucItem]
-
-      if texturePath then
-        mark:SetTexture(texturePath)
-      end
-
-    end
-  end
-  
   function ValkAddon.SearchpjByName(namePj)
     local searchTerm = string.lower(namePj)
     for index, pjInfo in ipairs(ValkPjData) do
@@ -153,7 +135,6 @@ function ValkAddon.AcademyInfo()
         SetAcademyTexture(pj.HabilidadesCombatientes.ArteDeGuerra, "MarkWar")
         -- SetAcademyTexture(pj.ProfLevel, "MarkProf")
         SetAcademyTexture(pj.HabilidadesCombatientes.Linaje, "MarkL")
-        -- SetOrderTexture(pj.EliteOrden)
         -- ShowInsignia(pj.Insignias)
         panel:SetHidden(false)
       else

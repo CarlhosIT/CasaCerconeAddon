@@ -100,9 +100,6 @@
 				<Label name="PjLinaje" text="Linaje:" font="$(ANTIQUE_FONT)|22|soft-shadow-thin" verticalAlignment="TOP" horizontalAlignment="RIGHT" fontSize="50">
 					<Anchor point="TOP" relativeTo="PjProfesion" relativePoint="TOP" offsetX="0" offsetY="35" />
 				</Label>
-				<Label name="PjOrdenAcademia" text="Élite de la Orden:" font="$(ANTIQUE_FONT)|22|soft-shadow-thin" verticalAlignment="TOP" horizontalAlignment="RIGHT" fontSize="50">
-					<Anchor point="TOP" relativeTo="PjLinaje" relativePoint="TOP" offsetX="0" offsetY="35" />
-				</Label>
 
 				<Button name="CerrarPjInfo">
 					<Dimensions x="85" y="90" />
@@ -215,11 +212,6 @@
 				</Texture>
 				<Texture name="MarkL3">
 					<Anchor point="CENTER" relativeTo="MarkL2" relativePoint="CENTER" offsetX="34" offsetY="0" />
-					<Dimensions x="50" y="50"/>
-				</Texture>
-
-				<Texture name="MarkOrden1">
-					<Anchor point="CENTER" relativeTo="MarkL1" relativePoint="CENTER" offsetX="0" offsetY="34" />
 					<Dimensions x="50" y="50"/>
 				</Texture>
 
