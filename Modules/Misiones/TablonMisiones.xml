@@ -1,26 +1,26 @@
 <GuiXml>
     <Controls>
         <TopLevelControl name="Tablon" clampedToScreen="false" movable="true" mouseEnabled="true" hidden="true" resizeHandleSize="10">
-            <Dimensions x="1346" y="938"/>
+            <Dimensions x="1346" y="982"/>
             <Anchor point="CENTER" relativeTo="GUI_ROOT" relativePoint="CENTER" offsetX="0" offsetY="0" />
             <Controls>
-                <Texture name="TablonMisiones" textureFile="CerconeAddon/Assets/MissionBoard/TablondeMisiones.dds">
+                <Texture name="TablonMisiones" textureFile="CerconeAddon/Assets/MissionBoard/Tablon-de-Misiones-v2.0.dds">
                     <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="0" />
-                    <Dimensions x="1346" y="938"/>
+                    <Dimensions x="1346" y="982"/>
                 </Texture>
 
                 <!-- Pergaminos -->
-                <Texture name="Pergamino1" textureFile="CerconeAddon/Assets/MissionBoard/PergaminodelClan.dds" hidden="true">
-                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-350" offsetY="80" />
+                <Texture name="Pergamino1" textureFile="CerconeAddon/Assets/MissionBoard/Pergamino-en-Blanco.dds" hidden="true">
+                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-350" offsetY="10" />
                     <Dimensions x="280" y="402"/>
                 </Texture>
                 <Button name="P1Boton" hidden="true">
-                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-350" offsetY="80" />
+                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-350" offsetY="10" />
                     <Dimensions x="280" y="402"/>
                     <OnClicked>ValkAddon.SelectMission(1)</OnClicked>
                 </Button>
 
-                <Texture name="Pergamino2" textureFile="CerconeAddon/Assets/MissionBoard/PergaminodelClan.dds" hidden="true">
+                <Texture name="Pergamino2" textureFile="CerconeAddon/Assets/MissionBoard/Pergamino-en-Blanco.dds" hidden="true">
                     <Anchor point="CENTER" relativeTo="Pergamino1" relativePoint="CENTER" offsetX="350" offsetY="-100" />
                     <Dimensions x="280" y="402"/>
                 </Texture>
@@ -30,7 +30,7 @@
                     <OnClicked>ValkAddon.SelectMission(2)</OnClicked>
                 </Button>
 
-                <Texture name="Pergamino3" textureFile="CerconeAddon/Assets/MissionBoard/PergaminodelClan.dds" hidden="true">
+                <Texture name="Pergamino3" textureFile="CerconeAddon/Assets/MissionBoard/Pergamino-en-Blanco.dds" hidden="true">
                     <Anchor point="CENTER" relativeTo="Pergamino2" relativePoint="CENTER" offsetX="350" offsetY="100" />
                     <Dimensions x="280" y="402"/>
                 </Texture>
@@ -91,15 +91,15 @@
                 
                 <!-- Navegacion -->
                 <Button name="FlechaIZQ" hidden="true">
-                    <Textures normal="CerconeAddon/Assets/MissionBoard/FlechaIZQ.dds" />
-                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-590" offsetY="390" />
-                    <Dimensions x="80" y="60"/>
+                    <Textures normal="CerconeAddon/Assets/MissionBoard/Flecha-Izquierda-Tablon.dds" />
+                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="-555" offsetY="269" />
+                    <Dimensions x="130" y="122"/>
                     <OnClicked> ValkAddon.ChangePage(-1)</OnClicked>
                 </Button>
                 <Button name="FlechaDER" hidden="true">
-                    <Textures normal="CerconeAddon/Assets/MissionBoard/FlechaDER.dds" />
-                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="580" offsetY="390" />
-                    <Dimensions x="80" y="60"/>
+                    <Textures normal="CerconeAddon/Assets/MissionBoard/Flecha-Derecha-Tablon.dds" />
+                    <Anchor point="CENTER" relativeTo="TablonMisiones" relativePoint="CENTER" offsetX="549" offsetY="269" />
+                    <Dimensions x="130" y="122"/>
                     <OnClicked> ValkAddon.ChangePage(1)</OnClicked>
                 </Button>
             </Controls>

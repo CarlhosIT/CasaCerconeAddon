@@ -3,13 +3,41 @@ local LibChatMessage = LibChatMessage
 local chat = LibChatMessage("|cFF0020Valk Addon|r", "|cFF0020CA|r")  
 
 local Estilos = {
-  ["Custodes"] = "CerconeAddon/Assets/MissionBoard/PergaminoCustodes.dds",
-  ["Clan"] = "CerconeAddon/Assets/MissionBoard/PergaminodelClan.dds",
-  ["Frumentarii"] = "CerconeAddon/Assets/MissionBoard/PergaminoFrumentarii.dds",
-  ["Indomito"] = "CerconeAddon/Assets/MissionBoard/PergaminoIndomito.dds",
-  ["Inquisidores"] = "CerconeAddon/Assets/MissionBoard/PergaminoInquisidores.dds",
-  ["Sanguinaris"] = "CerconeAddon/Assets/MissionBoard/PergaminoSanguinaris.dds",
+  ["Cercone"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Cercone.dds",
+  ["Indomitus"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Indomitus.dds",
+  ["Trevelyan"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Trevelyan.dds",
+  ["Valkadian"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Valkadian.dds",
+  ["Blanco"] = "CerconeAddon/Assets/MissionBoard/Pergamino-en-Blanco.dds",
 }
+
+-- Si la hoja usa un estilo que no tiene textura, se muestra el pergamino en blanco
+-- en lugar de un cuadro blanco (ESO pinta blanco cuando la textura es nil)
+local function TexturaPergamino(estilo)
+  return Estilos[estilo] or Estilos["Blanco"]
+end
+
+-- Tamaño original de cada ventana del tablón (lo que mide su textura en el XML)
+local TAMANOS_TABLON = {
+  Tablon = { ancho = 1346, alto = 982 },  -- el tablón completo
+  Mision = { ancho = 620,  alto = 892 },  -- el pergamino de la misión en grande
+}
+
+-- Igual que el grimorio: nunca más grande que su tamaño original,
+-- y más pequeño solo si no cabe en el 90% de la pantalla
+function ValkAddon.AjustarTablonAPantalla()
+  local margen = 0.9
+  for nombre, tam in pairs(TAMANOS_TABLON) do
+    local ventana = GetControl(nombre)
+    if ventana then
+      local escala = math.min(
+        1,
+        (GuiRoot:GetWidth() * margen) / tam.ancho,
+        (GuiRoot:GetHeight() * margen) / tam.alto
+      )
+      ventana:SetScale(escala)
+    end
+  end
+end
 
 ValkAddon.currentPage = 0
 ValkAddon.Missions = {}
@@ -48,7 +76,7 @@ function ValkAddon.ShowMissionBoard(page)
     requirements:SetText("")
 
     if mission.Pagina == page and mission.Texto ~= "" then
-      scroll:SetTexture(Estilos[mission.Estilo])
+      scroll:SetTexture(TexturaPergamino(mission.Estilo))
       title:SetText(mission.Titulo)
       text:SetText(mission.Texto)
       requirements:SetText(mission.Requisitos)
@@ -97,7 +125,7 @@ function ValkAddon.SelectMission(slot)
   title:SetText(ValkAddon.Missions[slot].Titulo)
   text:SetText(ValkAddon.Missions[slot].Texto)
   requirements:SetText(ValkAddon.Missions[slot].Requisitos)
-  mGrande:SetTexture(Estilos[ValkAddon.Missions[slot].Estilo])
+  mGrande:SetTexture(TexturaPergamino(ValkAddon.Missions[slot].Estilo))
 
   panel:SetDrawTier(DT_HIGH)
   PlaySound(SOUNDS.BOOK_PAGE_TURN)

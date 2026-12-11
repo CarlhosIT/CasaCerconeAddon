@@ -18,6 +18,9 @@ function ValkAddon.OnAddOnLoaded(eventCode, addOnName)
   EVENT_MANAGER:UnregisterForEvent(ValkAddon.name, EVENT_ADD_ON_LOADED)
   ValkAddon.AjustarGrimorioAPantalla()
   EVENT_MANAGER:RegisterForEvent(ValkAddon.name, EVENT_SCREEN_RESIZED, ValkAddon.AjustarGrimorioAPantalla)
+  ValkAddon.AjustarTablonAPantalla()
+  -- Otro nombre de registro: ESO solo admite una función por nombre y evento
+  EVENT_MANAGER:RegisterForEvent(ValkAddon.name .. "Tablon", EVENT_SCREEN_RESIZED, ValkAddon.AjustarTablonAPantalla)
   ValkAddon.InitWindowPositions()
   ValkAddon.ClosePjUI()
   ValkAddon.haveDuelUI = false
