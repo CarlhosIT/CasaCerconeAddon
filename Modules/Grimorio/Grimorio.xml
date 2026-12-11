@@ -10,36 +10,36 @@
                 </Texture>
 
                 <!-- Página Izquierda -->
-                <Label name="$(parent)Titulo" font="$(HANDWRITTEN_FONT)|42|soft-shadow-thin" verticalAlignment="CENTER"
+                <Label name="$(parent)Titulo" font="CerconeAddon/Assets/Fonts/Chiller.slug|48" verticalAlignment="CENTER"
                     horizontalAlignment="CENTER" fontSize="200" color="000000">
                     <Anchor point="CENTER" relativeTo="Libro" relativePoint="TOPLEFT" offsetX="418" offsetY="215"/>                    
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="$(parent)NombreRama1" font="$(ANTIQUE_FONT)|27|soft-shadow-thin" color="000000">
+                <Label name="$(parent)NombreRama1" font="CerconeAddon/Assets/Fonts/Chiller.slug|33" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="Libro" relativePoint="TOPLEFT" offsetX="210" offsetY="150"/>
                     <Dimensions x="415" y="40"/>
                 </Label>
-                <Label name="$(parent)Descripcion1" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion1" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)NombreRama1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores1" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores1" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="$(parent)Descripcion2" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion2" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Valores1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores2" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores2" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="$(parent)Descripcion3" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion3" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Valores2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores3" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores3" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
@@ -55,36 +55,36 @@
 				</Texture>
 
                 <!-- Página Derecha -->
-                <Label name="$(parent)NombreRama4" font="$(ANTIQUE_FONT)|27|soft-shadow-thin"
+                <Label name="$(parent)NombreRama4" font="CerconeAddon/Assets/Fonts/Chiller.slug|33"
                     color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Libro" relativePoint="TOPLEFT" offsetX="720" offsetY="150"/>
                     <Dimensions x="415" y="40"/>
                 </Label>
-                <Label name="$(parent)Descripcion4" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion4" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)NombreRama4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores4" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores4" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="$(parent)Descripcion5" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion5" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Valores4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores5" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores5" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="$(parent)Descripcion6" font="$(ANTIQUE_FONT)|21|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Descripcion6" font="CerconeAddon/Assets/Fonts/Chiller.slug|26" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Valores5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="80"/>
                 </Label>
-                <Label name="$(parent)Valores6" font="$(ANTIQUE_FONT)|19|soft-shadow-thin" color="000000">
+                <Label name="$(parent)Valores6" font="CerconeAddon/Assets/Fonts/Chiller.slug|23" color="000000">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Descripcion6" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="0"/>
                     <Dimensions x="415" y="60"/>
                 </Label>
-                <Label name="Grimorio_PageRight" font="$(ANTIQUE_FONT)|26|soft-shadow-thin" fontSize="30" color="000000">
+                <Label name="Grimorio_PageRight" font="CerconeAddon/Assets/Fonts/Chiller.slug|32" fontSize="30" color="000000">
                     <Anchor point="BOTTOMRIGHT" relativeTo="Libro" relativePoint="BOTTOMRIGHT" offsetX="-20" offsetY="0"/>
                     <Dimensions x="200" y="50"/>
                 </Label>

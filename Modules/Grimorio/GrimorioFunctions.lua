@@ -1,3 +1,6 @@
+-- Fuente de todo el addon (convertida de CHILLER.TTF con slugfont.exe de ESO)
+local FUENTE_ADDON = "CerconeAddon/Assets/Fonts/Chiller.slug"
+
 local TextColor = {
     Normal = "000000",
     Hover = "800000"
@@ -37,34 +40,38 @@ function ValkAddon.AjustarGrimorioAPantalla()
     end
 end
 
--- Texto de cada cinta inferior del libro (zona del XML -> texto y tamaño de letra).
+-- Texto de cada cinta inferior del libro y su tamaño de letra.
 -- Solo mayúsculas sin acentos: cada letra ocupa un byte.
 local CINTAS = {
-    Grimorio_CintaIndice   = { texto = "INDICE",   tamLetra = 20 },
-    Grimorio_CintaMisiones = { texto = "MISIONES", tamLetra = 16 },
-    Indice_CintaIndice     = { texto = "INDICE",   tamLetra = 20 },
-    Indice_CintaMisiones   = { texto = "MISIONES", tamLetra = 16 },
+    CintaIndice   = { texto = "INDICE",   tamLetra = 24 },
+    CintaMisiones = { texto = "MISIONES", tamLetra = 20 },
 }
-local FUENTE_CINTAS = "$(STONE_TABLET_FONT)"
+-- Las cintas están dibujadas en las dos ventanas del libro (la página y el índice);
+-- en el XML cada zona se llama prefijo + nombre de la cinta, p. ej. "Indice_CintaMisiones"
+local VENTANAS_CON_CINTAS = { "Grimorio_", "Indice_" }
+local FUENTE_CINTAS = FUENTE_ADDON
 
 -- Crea (la primera vez) una etiqueta por letra y las reparte a lo alto de la zona,
 -- así la distancia entre letras es exacta y no depende del interlineado de la fuente
 local function EscribirCintas()
-    for nombreZona, cinta in pairs(CINTAS) do
-        local zona = GetControl(nombreZona)
-        if zona then
-            local altoLetra = zona:GetHeight() / #cinta.texto
-            for i = 1, #cinta.texto do
-                local nombreLetra = nombreZona .. "Letra" .. i
-                local letra = GetControl(nombreLetra) or WINDOW_MANAGER:CreateControl(nombreLetra, zona, CT_LABEL)
-                letra:SetFont(FUENTE_CINTAS .. "|" .. cinta.tamLetra .. "|soft-shadow-thick")
-                letra:SetColor(1, 1, 1, 1)
-                letra:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-                letra:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-                letra:SetDimensions(zona:GetWidth(), altoLetra)
-                letra:ClearAnchors()
-                letra:SetAnchor(TOP, zona, TOP, 0, (i - 1) * altoLetra)
-                letra:SetText(cinta.texto:sub(i, i))
+    for _, prefijo in ipairs(VENTANAS_CON_CINTAS) do
+        for nombreCinta, cinta in pairs(CINTAS) do
+            local nombreZona = prefijo .. nombreCinta
+            local zona = GetControl(nombreZona)
+            if zona then
+                local altoLetra = zona:GetHeight() / #cinta.texto
+                for i = 1, #cinta.texto do
+                    local nombreLetra = nombreZona .. "Letra" .. i
+                    local letra = GetControl(nombreLetra) or WINDOW_MANAGER:CreateControl(nombreLetra, zona, CT_LABEL)
+                    letra:SetFont(FUENTE_CINTAS .. "|" .. cinta.tamLetra .. "|soft-shadow-thick")
+                    letra:SetColor(1, 1, 1, 1)
+                    letra:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+                    letra:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+                    letra:SetDimensions(zona:GetWidth(), altoLetra)
+                    letra:ClearAnchors()
+                    letra:SetAnchor(TOP, zona, TOP, 0, (i - 1) * altoLetra)
+                    letra:SetText(cinta.texto:sub(i, i))
+                end
             end
         end
     end
@@ -102,21 +109,23 @@ function ValkAddon.SelectLogoNTitle(title)
 end
 
 -- Tamaños de letra de las páginas: deben coincidir con los de Grimorio.xml
-local TAM_DESCRIPCION = 21
-local TAM_VALORES = 19
+local TAM_DESCRIPCION = 26
+local TAM_VALORES = 23
 -- Espacio libre debajo de cada descripción y de cada bloque de valores
 local ESPACIO_DESCRIPCION = 12
 local ESPACIO_VALORES = 18
 
 -- Estima la altura que ocupará un texto que se parte en líneas automáticamente.
--- En ANTIQUE_FONT cada carácter mide ~0.43 veces el tamaño de letra y cada línea ~1.25 veces.
+-- En Chiller cada carácter mide ~0.30 veces el tamaño de letra (medido en el .ttf) y cada línea ~1.2 veces.
+local ANCHO_LETRA = 0.30
+local ALTO_LINEA = 1.2
 local function EstimarAlturaTexto(texto, ancho, tamLetra)
-    local caracteresPorLinea = math.max(1, math.floor(ancho / (tamLetra * 0.43)))
+    local caracteresPorLinea = math.max(1, math.floor(ancho / (tamLetra * ANCHO_LETRA)))
     local lineas = 0
     for linea in (texto .. "\n"):gmatch("(.-)\n") do
         lineas = lineas + math.max(1, math.ceil(#linea / caracteresPorLinea))
     end
-    return lineas * tamLetra * 1.25
+    return lineas * tamLetra * ALTO_LINEA
 end
 
 -- Botón "Usar" junto al nombre de cada habilidad
@@ -125,7 +134,7 @@ local BOTON_USAR_ANCHO = 80  -- la imagen es 120x60, se mantiene la proporción 
 local BOTON_USAR_ALTO = 40
 local BOTON_USAR_MARGEN = 4  -- separación entre el botón y el texto, a cada lado
 local LARGO_MAX_CHAT = 350   -- ESO no deja escribir mensajes más largos
-local FUENTE_DESCRIPCION = "$(ANTIQUE_FONT)|" .. TAM_DESCRIPCION .. "|soft-shadow-thin"
+local FUENTE_DESCRIPCION = FUENTE_ADDON .. "|" .. TAM_DESCRIPCION
 
 -- Habilidad que hay en cada casilla de la página (1 a 6), para saber qué escribir al pulsar "Usar"
 ValkAddon.habilidadesEnPagina = {}
@@ -215,7 +224,7 @@ function ValkAddon.AssignText(item, i)
         boton:SetAnchor(TOPLEFT, descriptionControl, TOPLEFT,
             AnchoTexto(nombreHabilidad .. ":") + BOTON_USAR_MARGEN,
             -- Centrado verticalmente con la primera línea, aunque el botón sea más alto que ella
-            (TAM_DESCRIPCION * 1.25 - BOTON_USAR_ALTO) / 2)
+            (TAM_DESCRIPCION * ALTO_LINEA - BOTON_USAR_ALTO) / 2)
         boton:SetHidden(false)
         ValkAddon.habilidadesEnPagina[i] = item
     else

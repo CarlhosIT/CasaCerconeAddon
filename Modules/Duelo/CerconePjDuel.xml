@@ -4,19 +4,19 @@
             <Dimensions x="340" y="460"/>
             <Anchor point="CENTER" relativeTo="GUI_ROOT" relativePoint="CENTER" offsetX="-1000" offsetY="20" />
             <Controls>
-                <Label name="PjNameDuel" text="Seleccione Pj" font="$(ANTIQUE_FONT)|30|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                <Label name="PjNameDuel" text="Seleccione Pj" font="CerconeAddon/Assets/Fonts/Chiller.slug|40|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
                     <Anchor point="CENTER" relativeTo="CerconePjDuel" relativePoint="CENTER" offsetX="0" offsetY="112" />
-                    <Dimensions x="250" y="72"/>
+                    <Dimensions x="250" y="84"/>
                 </Label>
-                <Label name="PjHPDuel" text="--" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                <Label name="PjHPDuel" text="--" font="CerconeAddon/Assets/Fonts/Chiller.slug|36|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
                     <Anchor point="CENTER" relativeTo="CerconePjDuel" relativePoint="CENTER" offsetX="0" offsetY="-80" />
                     <Dimensions x="110" y="40"/>
                 </Label>
-                <Label name="PjDefDuel" text="--" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                <Label name="PjDefDuel" text="--" font="CerconeAddon/Assets/Fonts/Chiller.slug|36|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
                     <Anchor point="CENTER" relativeTo="CerconePjDuel" relativePoint="CENTER" offsetX="0" offsetY="-12" />
                     <Dimensions x="110" y="40"/>
                 </Label>
-                <Label name="PjMagickaDuel" text="--" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                <Label name="PjMagickaDuel" text="--" font="CerconeAddon/Assets/Fonts/Chiller.slug|36|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="CENTER">
                     <Anchor point="CENTER" relativeTo="CerconePjDuel" relativePoint="CENTER" offsetX="0" offsetY="56" />
                     <Dimensions x="110" y="40"/>
                 </Label>
