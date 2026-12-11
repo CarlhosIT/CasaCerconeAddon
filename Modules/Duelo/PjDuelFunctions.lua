@@ -19,11 +19,8 @@ function ValkAddon.SelectPjForDuel(namePj)
     
     if index and index >= 1 and index <= #ValkPjData then
         local pj = ValkPjData[index]
-        local maxLength = 19
+        -- Nombre completo: si no cabe en una linea, la etiqueta lo pasa a dos
         local displayName = pj.Personaje
-        if string.len(displayName) > maxLength then
-            displayName = string.sub(displayName, 1, maxLength - 3) .. "..."
-        end
         
         local PjHPDuel = WINDOW_MANAGER:GetControlByName("PjHPDuel")
         local PjDefDuel = WINDOW_MANAGER:GetControlByName("PjDefDuel")
