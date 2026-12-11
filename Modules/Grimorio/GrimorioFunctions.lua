@@ -13,8 +13,7 @@ local Assets = {{"Hoja de la Noche", "CerconeAddon/Assets/Grimoire/NB.dds"}, {"A
           {"Arte de la Guerra", "CerconeAddon/Assets/Grimoire/Arte_de_la_Guerra.dds"},
           {"Linaje Indómito", "CerconeAddon/Assets/Grimoire/Linaje_Indomito.dds"},
           {"Monturas Exóticas", "CerconeAddon/Assets/Grimoire/Monturas_Exoticas.dds"},
-          {"Linaje Cercone", "CerconeAddon/Assets/Grimoire/Linaje_Cercone.dds"},
-          {"Habilidades de la orden", "CerconeAddon/Assets/Grimoire/Habilidades_de_la_Orden.dds"}}
+          {"Linaje Cercone", "CerconeAddon/Assets/Grimoire/Linaje_Cercone.dds"}}
 
 -- Tamaño del grimorio en el XML (el dds es 984x908; se agranda a 1346x1242 manteniendo la proporción, el ancho en el que se diseñó el contenido)
 local LIBRO_ANCHO = 1346
@@ -120,6 +119,78 @@ local function EstimarAlturaTexto(texto, ancho, tamLetra)
     return lineas * tamLetra * 1.25
 end
 
+-- Botón "Usar" junto al nombre de cada habilidad
+local BOTON_USAR_TEXTURA = "CerconeAddon/Assets/Grimoire/Boton-Usar.dds"
+local BOTON_USAR_ANCHO = 80  -- la imagen es 120x60, se mantiene la proporción 2:1
+local BOTON_USAR_ALTO = 40
+local BOTON_USAR_MARGEN = 4  -- separación entre el botón y el texto, a cada lado
+local LARGO_MAX_CHAT = 350   -- ESO no deja escribir mensajes más largos
+local FUENTE_DESCRIPCION = "$(ANTIQUE_FONT)|" .. TAM_DESCRIPCION .. "|soft-shadow-thin"
+
+-- Habilidad que hay en cada casilla de la página (1 a 6), para saber qué escribir al pulsar "Usar"
+ValkAddon.habilidadesEnPagina = {}
+
+-- Nombre de la habilidad: lo que va antes de los primeros dos puntos ("Empalamiento: ...")
+local function NombreHabilidad(descripcion)
+    local nombre = (descripcion or ""):match("^%s*([^:\n]+):")
+    return nombre
+end
+
+-- Etiqueta invisible que se usa solo para medir cuánto ocupa un texto con la letra de la descripción
+local function AnchoTexto(texto)
+    local medidor = GetControl("GrimorioMedidorTexto")
+    if not medidor then
+        medidor = WINDOW_MANAGER:CreateControl("GrimorioMedidorTexto", GetControl("Grimorio"), CT_LABEL)
+        -- Transparente en vez de oculta: así ESO sí calcula el ancho del texto
+        medidor:SetAlpha(0)
+        medidor:SetFont(FUENTE_DESCRIPCION)
+    end
+    medidor:SetText(texto)
+    return medidor:GetTextWidth()
+end
+
+-- Crea el botón de la casilla i la primera vez; las siguientes lo reutiliza
+local function BotonUsar(i)
+    local nombre = "GrimorioUsar" .. i
+    local boton = GetControl(nombre)
+    if not boton then
+        boton = WINDOW_MANAGER:CreateControl(nombre, GetControl("Grimorio"), CT_BUTTON)
+        boton:SetDimensions(BOTON_USAR_ANCHO, BOTON_USAR_ALTO)
+        boton:SetNormalTexture(BOTON_USAR_TEXTURA)
+        boton:SetPressedTexture(BOTON_USAR_TEXTURA)
+        boton:SetMouseOverTexture(BOTON_USAR_TEXTURA)
+        -- Al pasar el ratón se aclara un poco, para que se note que es un botón
+        boton:SetHandler("OnMouseEnter", function(self) self:SetAlpha(0.75) end)
+        boton:SetHandler("OnMouseExit", function(self) self:SetAlpha(1) end)
+        boton:SetHandler("OnClicked", function() ValkAddon.UsarHabilidad(i) end)
+    end
+    return boton
+end
+
+-- Deja escrita en el chat de grupo la mecánica de la habilidad, terminando en [OBJETIVO].
+-- Un addon no puede enviar mensajes por sí solo: el jugador cambia [OBJETIVO] y pulsa Enter.
+function ValkAddon.UsarHabilidad(i)
+    local item = ValkAddon.habilidadesEnPagina[i]
+    if not item then return end
+
+    local nombre = NombreHabilidad(item.Descripcion) or ""
+    local valores = (item.Valores or ""):gsub("%s*\n%s*", " ")
+    local final = " [OBJETIVO]"
+
+    -- Si no cabe en el chat, se recorta la mecánica (nunca el nombre ni [OBJETIVO])
+    local espacio = LARGO_MAX_CHAT - #nombre - 2 - #final
+    if #valores > espacio then
+        local corte = espacio - 3
+        -- No partir una letra con acento (en UTF-8 ocupa 2 bytes; los bytes 128-191 son su continuación)
+        while corte > 0 and valores:byte(corte + 1) and valores:byte(corte + 1) >= 128 and valores:byte(corte + 1) < 192 do
+            corte = corte - 1
+        end
+        valores = valores:sub(1, corte) .. "..."
+    end
+
+    CHAT_SYSTEM:StartTextEntry(nombre .. ": " .. valores .. final, CHAT_CHANNEL_PARTY)
+end
+
 function ValkAddon.AssignText(item, i)
     -- Controles
     local subtitleControl = GetControl("GrimorioNombreRama" .. i)
@@ -128,13 +199,36 @@ function ValkAddon.AssignText(item, i)
 
     -- Formateamos el texto de la descripción con color
     local description = ValkAddon.FormatDescriptionMultiline(item.Descripcion)
+    local textoParaAltura = item.Descripcion or ""
+
+    -- Botón "Usar": solo si la habilidad tiene nombre ("Nombre: ...") y mecánica
+    local nombreHabilidad = NombreHabilidad(item.Descripcion)
+    local boton = BotonUsar(i)
+    if nombreHabilidad and (item.Valores or "") ~= "" then
+        -- Hueco de espacios después de "Nombre:" donde se coloca el botón
+        local anchoEspacio = math.max(1, AnchoTexto("a a") - AnchoTexto("aa"))
+        local espacios = string.rep(" ", math.ceil((BOTON_USAR_ANCHO + BOTON_USAR_MARGEN * 2) / anchoEspacio))
+        description = description:gsub("|r", "|r" .. espacios, 1)
+        textoParaAltura = textoParaAltura .. espacios
+
+        boton:ClearAnchors()
+        boton:SetAnchor(TOPLEFT, descriptionControl, TOPLEFT,
+            AnchoTexto(nombreHabilidad .. ":") + BOTON_USAR_MARGEN,
+            -- Centrado verticalmente con la primera línea, aunque el botón sea más alto que ella
+            (TAM_DESCRIPCION * 1.25 - BOTON_USAR_ALTO) / 2)
+        boton:SetHidden(false)
+        ValkAddon.habilidadesEnPagina[i] = item
+    else
+        boton:SetHidden(true)
+        ValkAddon.habilidadesEnPagina[i] = nil
+    end
 
     -- La altura de cada bloque depende del largo de su texto, así el siguiente bloque empieza justo debajo
     local descXmlWidth = descriptionControl:GetWidth()
     local valXmlWidth = valuesControl:GetWidth()
 
     descriptionControl:SetDimensions(descXmlWidth,
-        EstimarAlturaTexto(item.Descripcion or "", descXmlWidth, TAM_DESCRIPCION) + ESPACIO_DESCRIPCION)
+        EstimarAlturaTexto(textoParaAltura, descXmlWidth, TAM_DESCRIPCION) + ESPACIO_DESCRIPCION)
     valuesControl:SetDimensions(valXmlWidth,
         EstimarAlturaTexto(item.Valores or "", valXmlWidth, TAM_VALORES) + ESPACIO_VALORES)
 
@@ -203,6 +297,10 @@ function ValkAddon.ShowGrimorioPage(title, vista)
     for j = 1, 6 do
         GetControl("GrimorioDescripcion" .. j):SetText("")
         GetControl("GrimorioValores" .. j):SetText("")
+        -- Los botones "Usar" de la página anterior se ocultan; AssignText vuelve a mostrar los que toquen
+        local boton = GetControl("GrimorioUsar" .. j)
+        if boton then boton:SetHidden(true) end
+        ValkAddon.habilidadesEnPagina[j] = nil
     end
     local subTitle = ""
 
