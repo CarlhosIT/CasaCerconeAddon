@@ -139,6 +139,14 @@
                     <Anchor point="TOPLEFT" relativeTo="Indice_TPagina14" relativePoint="TOPLEFT" offsetX="0" offsetY="45"/>
                     <Dimensions x="500" y="40"/>
                 </Label>
+                <Label name="Indice_Titulo16" font="$(ANTIQUE_FONT)|24|soft-shadow-thin" color="000000">
+                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo15" relativePoint="TOPLEFT" offsetX="0" offsetY="45"/>
+                    <Dimensions x="500" y="40"/>
+                </Label>
+                <Label name="Indice_TPagina16" font="$(ANTIQUE_FONT)|24|soft-shadow-thin" color="000000">
+                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina15" relativePoint="TOPLEFT" offsetX="0" offsetY="45"/>
+                    <Dimensions x="500" y="40"/>
+                </Label>
             </Controls>
         </TopLevelControl>
     </Controls>

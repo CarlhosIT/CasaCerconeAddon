@@ -171,21 +171,25 @@ function ValkAddon.ShowGrimorioPage(title, vista)
     local grimoire = GetControl("Grimorio")
     local grimIndex = GetControl("GrimorioIndice")
 
-    -- Calcular posición centrada
-    local screenWidth, screenHeight = GuiRoot:GetDimensions()
-    local windowWidth, windowHeight = grimoire:GetDimensions()
-    local offsetX = (screenWidth - windowWidth) / 2
-    local offsetY = (screenHeight - windowHeight) / 2
-
-    -- Aplicar posición
-    grimoire:ClearAnchors()
-    grimoire:SetAnchor(CENTER, grimIndex, CENTER, 0, 0)
+    -- Colocar la página exactamente donde está el índice, con coordernadas absolutas
+    if grimoire:IsHidden() then
+        grimoire:ClearAnchors()
+        grimoire:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimIndex:GetLeft(), grimIndex:GetTop())
+    end
+    
     grimoire:SetHidden(false)
 end
 
 function ValkAddon.BackToIndex()
-    GetControl("Grimorio"):SetHidden(true)
-    GetControl("GrimorioIndice"):SetHidden(false)
+    local grimoire = GetControl("Grimorio")
+    local grimIndex = GetControl("GrimorioIndice")
+
+    grimIndex:ClearAnchors()
+    grimIndex:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimoire:GetLeft(), grimoire:GetTop())
+    ValkAddon.vars.windows["GrimorioIndice"] = { left = grimoire:GetLeft(), top = grimoire:GetTop() }
+
+    grimoire:SetHidden(true)
+    grimIndex:SetHidden(false)
     ValkAddon.ShowGrimorio()
 end
 
@@ -231,9 +235,17 @@ function ValkAddon.ShowGrimorio()
         end
 
         if usedTitle ~= item.Nombre then
-            GetControl("Indice_Titulo" .. item.Z):SetText(item.Nombre or "")
+            local tituloLabel = GetControl("Indice_Titulo" .. item.Z)
+            local paginaLabel = GetControl("Indice_TPagina" .. item.Z)
             local pages = CalculatePagesPerTitle(item.Nombre)
-            GetControl("Indice_TPagina" .. item.Z):SetText(storedPages + pages)
+
+            if tituloLabel and paginaLabel then
+                tituloLabel:SetText(item.Nombre or "")
+                paginaLabel:SetText(storedPages + pages)
+            else
+                d("Grimorio: no hay espacio en el índice para la categoría " .. item.Z .. " (" .. (item.Nombre or "") .. ")")
+            end
+
             storedPages = storedPages + pages
             if storedPages % 2 == 1 then
                 storedPages = storedPages + 1
