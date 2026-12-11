@@ -27,7 +27,7 @@ local Siglas = {
 function ValkAddon.AcademyInfo()
     local academyTexs = {
       "MarkClass1", "MarkClass2", "MarkClass3", "MarkClass4", "MarkClass5", "MarkClass6", "MarkClass7", "MarkClass8", "MarkClass9",
-      "MarkWar1", "MarkWar2", "MarkWar3", "MarkWar4", "MarkWar5", "MarkWar6", "MarkWar7",
+      "MarkWar1", "MarkWar2", "MarkWar3", "MarkWar4", "MarkWar5", "MarkWar6", "MarkWar7", "MarkWar8", "MarkWar9",
       "MarkProf1", "MarkProf2", "MarkProf3",
       "MarkL1", "MarkL2", "MarkL3",
       "MarkOrden1",
@@ -59,6 +59,13 @@ function ValkAddon.AcademyInfo()
       panel:SetHidden(true)
     else
       chat:Print("No se encontró el control 'CerconePjSimpleUI'")
+    end
+  end
+
+  local function SetLabel(controlName, prefix, value)
+    local control = GetControl(controlName)
+    if control then
+      control:SetText(prefix .. tostring(value or ""))
     end
   end
 
@@ -118,36 +125,36 @@ function ValkAddon.AcademyInfo()
       local pj = ValkPjData[index]
       local panel = WINDOW_MANAGER:GetControlByName("CerconePjSimpleUI")
       if panel then
-        PjName:SetText(pj.Personaje)
-        PjRaza:SetText("Raza: " .. pj.DataGeneral.Raza)
-        PjRango:SetText("Rango: " .. pj.DataGeneral.Rango)
-        PjNacimiento:SetText("Nacimiento: " .. pj.DataGeneral.Nacimiento)
-        PjOrden:SetText("Orden: " .. pj.DataGeneral.Orden)
-        PjConvertido:SetText("Convertido: " .. pj.DataGeneral.FechaConvercion)
-        PjArma:SetText("Arma: " .. pj.DataGeneral.Arma)
-        PjSire:SetText("Sire: " .. pj.DataGeneral.Sire)
-        PjMeritos:SetText("Total Meritos: " .. pj.Meritos.TotalMeritos)
-        PjArmadura:SetText("Armadura: " .. pj.DataGeneral.Armadura)
-        PjHP:SetText("HP: " .. pj.HP)
-        PjDef:SetText("Defensa: " .. pj.Defensa)
-        PjMagicka:SetText("Magicka: " .. pj.Magicka)
-        PjExploracion:SetText("Exploracion: +" .. pj.HabilidadesNOCombatientes.Exploracion)
-        PjInvestigacion:SetText("Investigacion: +" .. pj.HabilidadesNOCombatientes.Investigacion)
-        PjInutilizar:SetText("Inutilizar Mecanismo: +" .. pj.HabilidadesNOCombatientes.InutilizarM)
-        PjSigilo:SetText("Sigilo: +" .. pj.HabilidadesNOCombatientes.Sigilo)
-        PjPersuacion:SetText("Persuacion: +" .. pj.HabilidadesNOCombatientes.Persuacion)
-        PjIntimidacion:SetText("Intimidacion: +" .. pj.HabilidadesNOCombatientes.Intimidacion)
-        PjVoluntad:SetText("Voluntad : +" .. pj.HabilidadesNOCombatientes.Voluntad)
-        PjPercepcion:SetText("Percepcion : +" .. pj.HabilidadesNOCombatientes.Percepcion)
-        PjFuerza:SetText("Fuerza : +" .. pj.HabilidadesNOCombatientes.Fuerza)
-        PjClaseAc:SetText(pj.DataGeneral.Clase .. ":")
-        PjProfesion:SetText(pj.DataGeneral.Profesion .. ":")
+        SetLabel("PjName",              "",                         pj.Personaje)
+        SetLabel("PjRaza",              "Raza: ",                   pj.DataGeneral.Raza)
+        SetLabel("PjRango",             "Rango: ",                  pj.DataGeneral.Rango)
+        SetLabel("PjNacimiento",        "Nacimiento: ",             pj.DataGeneral.Nacimiento)
+        SetLabel("PjOrden",             "Casa: ",                   pj.DataGeneral.NombreCasaNobiliaria) -- cambiar a casa
+        SetLabel("PjConvertido",        "Convertido: ",             pj.DataGeneral.FechaConvercion)
+        SetLabel("PjArma",              "Arma: ",                   pj.DataGeneral.Arma)
+        SetLabel("PjSire",              "Sire: ",                   pj.DataGeneral.Sire)
+        SetLabel("PjMeritos",           "Valkens: ",                pj.Valkens.Total) -- cambiar a valkens
+        SetLabel("PjArmadura",          "Armadura: ",               pj.DataGeneral.Armadura)
+        SetLabel("PjHP",                "HP: ",                     pj.HP)
+        SetLabel("PjDef",               "Defensa: ",                pj.Defensa)
+        SetLabel("PjMagicka",           "Magicka: ",                pj.Magicka)
+        SetLabel("PjExploracion",       "Exploracion: +",            pj.HabilidadesNOCombatientes.Exploracion)
+        SetLabel("PjInvestigacion",     "Investigacion: +",          pj.HabilidadesNOCombatientes.Investigacion)
+        SetLabel("PjInutilizar",        "Inutilizar Mecanismo: +",   pj.HabilidadesNOCombatientes.InutilizarM)
+        SetLabel("PjSigilo",            "Sigilo: +",                pj.HabilidadesNOCombatientes.Sigilo)
+        SetLabel("PjPersuacion",        "Persuacion: +",             pj.HabilidadesNOCombatientes.Persuacion)
+        SetLabel("PjIntimidacion",      "Intimidacion: +",           pj.HabilidadesNOCombatientes.Intimidacion)
+        SetLabel("PjVoluntad",          "Voluntad: +",               pj.HabilidadesNOCombatientes.Voluntad)
+        SetLabel("PjPercepcion",        "Percepcion: +",             pj.HabilidadesNOCombatientes.Percepcion)
+        SetLabel("PjFuerza",            "Fuerza: +",                 pj.HabilidadesNOCombatientes.Fuerza)
         SetAcademyTexture(pj.HabilidadesCombatientes.LeccionesClase, "MarkClass")
+        SetLabel("PjClaseAc",           "",                         pj.DataGeneral.Clase)
+        SetLabel("PjProfesion",         "",                         pj.DataGeneral.Profesion)
         SetAcademyTexture(pj.HabilidadesCombatientes.ArteDeGuerra, "MarkWar")
-        SetAcademyTexture(pj.ProfLevel, "MarkProf")
-        SetAcademyTexture(pj.HabilidadesCombatientes.LinajeCercone, "MarkL")
-        SetOrderTexture(pj.EliteOrden)
-        ShowInsignia(pj.Insignias)
+        -- SetAcademyTexture(pj.ProfLevel, "MarkProf")
+        SetAcademyTexture(pj.HabilidadesCombatientes.Linaje, "MarkL")
+        -- SetOrderTexture(pj.EliteOrden)
+        -- ShowInsignia(pj.Insignias)
         panel:SetHidden(false)
       else
         chat:Print("No se encontró el control 'CerconePjSimpleUI'")
