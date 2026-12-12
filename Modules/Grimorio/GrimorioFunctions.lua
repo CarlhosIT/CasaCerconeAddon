@@ -210,6 +210,16 @@ function ValkAddon.UsarHabilidad(i)
     CHAT_SYSTEM:StartTextEntry(nombre .. ": " .. valores .. final, CHAT_CHANNEL_PARTY)
 end
 
+-- Categorías de la hoja que son profesiones: no van en el Grimorio, sino en el Recetario de profesiones,
+-- y sus recetas no llevan botón "Usar"
+local PROFESIONES = {
+    ["Alquimia"] = true,
+    ["Carpintería"] = true,
+    ["Herrería"] = true,
+    ["Ingeniería Dwemer"] = true,
+    ["Sastrería"] = true,
+}
+
 function ValkAddon.AssignText(item, i)
     -- Controles
     local subtitleControl = GetControl("GrimorioNombreRama" .. i)
@@ -220,10 +230,10 @@ function ValkAddon.AssignText(item, i)
     local description = ValkAddon.FormatDescriptionMultiline(item.Descripcion)
     local textoParaAltura = item.Descripcion or ""
 
-    -- Botón "Usar": solo si la habilidad tiene nombre ("Nombre: ...") y mecánica
+    -- Botón "Usar": solo si la habilidad tiene nombre ("Nombre: ...") y mecánica, y no es una receta
     local nombreHabilidad = NombreHabilidad(item.Descripcion)
     local boton = BotonUsar(i)
-    if nombreHabilidad and (item.Valores or "") ~= "" then
+    if nombreHabilidad and (item.Valores or "") ~= "" and not PROFESIONES[item.Nombre] then
         -- Hueco de espacios después de "Nombre:" donde se coloca el botón
         local anchoEspacio = math.max(1, AnchoTexto("a a") - AnchoTexto("aa"))
         local espacios = string.rep(" ", math.ceil((BOTON_USAR_ANCHO + BOTON_USAR_MARGEN * 2) / anchoEspacio))
@@ -447,14 +457,7 @@ end
 --   * el índice del Grimorio: las categorías de habilidades, que abren sus páginas
 --   * el índice del Recetario: las profesiones, que abren sus páginas igual que el Grimorio
 
--- Categorías de la hoja que son profesiones: no van en el Grimorio, irán en el Recetario de profesiones
-local PROFESIONES = {
-    ["Alquimia"] = true,
-    ["Carpintería"] = true,
-    ["Herrería"] = true,
-    ["Ingeniería Dwemer"] = true,
-    ["Sastrería"] = true,
-}
+-- (PROFESIONES está más arriba, antes de AssignText, que también la usa)
 
 -- Medidas de las filas del índice (sobre la página izquierda del libro, ver GrimorioIndice.xml)
 local FILA_X = 230          -- donde empieza el nombre
