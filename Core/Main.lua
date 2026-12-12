@@ -55,6 +55,8 @@ function ValkAddon.ArbriGrimorio()
         panel2:SetHidden(true)
         
         if not panel:IsHidden() then PlaySound("BOOK_OPEN") else PlaySound("BOOK_CLOSE") end
+        -- El Codex siempre se abre por su índice principal
+        if not panel:IsHidden() then ValkAddon.MostrarIndiceCodex() end
     else
         chat:Print("No se encontró el control 'GrimorioIndice'")
     end
@@ -77,7 +79,7 @@ end
 
 function ValkAddon.InitializeKeybindings()
     ZO_CreateStringId("SI_BINDING_NAME_CERCONEADDON_NB1TOGGLE", "Valk Addon Combate")
-    ZO_CreateStringId("SI_BINDING_NAME_CERCONEADDON_GRIMORIO", "Valk Addon Grimorio")
+    ZO_CreateStringId("SI_BINDING_NAME_CERCONEADDON_GRIMORIO", "Valk Addon Codex")
     ZO_CreateStringId("SI_BINDING_NAME_CERCONEADDON_TABLON", "Valk Addon Tablon")
     ZO_CreateStringId("SI_BINDING_NAME_CERCONEADDON_PJINFO", "Valk Addon Pergamino")
 end

@@ -15,138 +15,7 @@
                     <Dimensions x="427" y="50"/>
                 </Label>
 
-                <Label name="Indice_Titulo1" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo" relativePoint="TOPLEFT" offsetX="25" offsetY="85"/>
-                    <Dimensions x="250" y="40"/>
-                </Label>
-                
-                <Label name="Indice_TPagina1" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo1" relativePoint="TOPLEFT" offsetX="330" offsetY="0"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo2" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo1" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina2" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina1" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo3" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo2" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina3" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina2" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo4" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo3" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina4" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina3" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo5" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo4" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina5" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina4" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo6" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo5" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina6" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina5" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo7" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo6" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina7" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina6" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo8" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo7" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina8" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina7" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo9" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo8" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina9" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina8" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-
-
-                <!-- Derecha índice -->
-                <Label name="Indice_Titulo10" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo1" relativePoint="TOPLEFT" offsetX="490" offsetY="0"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina10" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina1" relativePoint="TOPLEFT" offsetX="530" offsetY="0"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo11" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo10" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina11" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina10" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo12" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo11" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina12" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina11" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo13" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo12" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina13" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina12" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo14" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo13" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina14" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina13" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo15" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo14" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina15" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina14" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_Titulo16" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_Titulo15" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
-                <Label name="Indice_TPagina16" font="CerconeAddon/Assets/Fonts/Chiller.slug|34" color="000000">
-                    <Anchor point="TOPLEFT" relativeTo="Indice_TPagina15" relativePoint="TOPLEFT" offsetX="0" offsetY="58"/>
-                    <Dimensions x="500" y="40"/>
-                </Label>
+                <!-- Las filas del indice (Indice_Fila1, Indice_FilaPagina1...) las crea GrimorioFunctions.lua -->
 
                 <!-- Zonas de texto de las cintas inferiores: GrimorioFunctions.lua crea una letra por linea dentro de cada una -->
                 <Control name="Indice_CintaIndice">
@@ -157,6 +26,13 @@
                     <Anchor point="CENTER" relativeTo="LibroIndice" relativePoint="TOPLEFT" offsetX="958" offsetY="952"/>
                     <Dimensions x="55" y="132"/>
                 </Control>
+                <Button name="Indice_BtnIndice" text="Indice">
+                    <Anchor point="CENTER" relativeTo="LibroIndice" relativePoint="TOPLEFT" offsetX="410" offsetY="990"/>
+                    <Dimensions x="70" y="220"/>
+                    <OnClicked>
+                        ValkAddon.VolverAlIndiceCodex()
+                    </OnClicked>
+                </Button>
                 <Button name="Indice_BtnMisiones" text="Misiones">
                     <Anchor point="CENTER" relativeTo="LibroIndice" relativePoint="TOPLEFT" offsetX="958" offsetY="990"/>
                     <Dimensions x="70" y="220"/>

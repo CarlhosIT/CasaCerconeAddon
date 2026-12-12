@@ -370,7 +370,8 @@ function ValkAddon.BackToIndex()
 
     grimoire:SetHidden(true)
     grimIndex:SetHidden(false)
-    ValkAddon.ShowGrimorio()
+    -- Las páginas son del Grimorio: se vuelve a su índice
+    ValkAddon.MostrarIndiceGrimorio()
 end
 
 -- Cinta MISIONES: cierra el grimorio (índice o página de un tema) y abre el tablón
@@ -417,56 +418,151 @@ local function CalculatePagesPerTitle(currentTitle)
     return pages
 end
 
+-- ================= Índices del Codex =================
+-- El libro (Codex) tiene dos índices que se dibujan en la misma ventana "GrimorioIndice":
+--   * el índice del Codex: sus secciones (solo "Grimorio" tiene contenido por ahora)
+--   * el índice del Grimorio: las categorías de habilidades, que abren sus páginas
+
+-- Categorías de la hoja que son profesiones: no van en el Grimorio, irán en el Recetario de profesiones
+local PROFESIONES = {
+    ["Alquimia"] = true,
+    ["Carpintería"] = true,
+    ["Herrería"] = true,
+    ["Ingeniería Dwemer"] = true,
+    ["Sastrería"] = true,
+}
+
+-- Medidas de las filas del índice (sobre la página izquierda del libro, ver GrimorioIndice.xml)
+local FILA_X = 230          -- donde empieza el nombre
+local FILA_Y = 240          -- altura de la primera fila
+local FILA_SEPARACION = 46  -- distancia entre filas
+local FILA_ANCHO = 340      -- ancho del nombre
+local PAGINA_X = 575        -- donde empieza el número de página
+local PAGINA_ANCHO = 50
+local FUENTE_FILAS = FUENTE_ADDON .. "|32"
+
+-- Categorías del Grimorio en el orden de la hoja, con las páginas que ocupa cada una
+local function CategoriasGrimorio()
+    local categorias = {}
+    local vistas = {}
+    for _, item in ipairs(ValkGrimoireData or {}) do
+        local nombre = item.Nombre
+        if nombre and not vistas[nombre] and not PROFESIONES[nombre] then
+            vistas[nombre] = true
+            table.insert(categorias, { nombre = nombre, paginas = CalculatePagesPerTitle(nombre) })
+        end
+    end
+    return categorias
+end
+
+-- Escribe un índice: el título y una fila por entrada ({ texto, pagina, alPulsar }).
+-- Las filas se crean la primera vez y se reutilizan; las que sobran se ocultan.
+local function EscribirIndice(titulo, entradas)
+    local ventana = GetControl("GrimorioIndice")
+    local libro = GetControl("LibroIndice")
+    GetControl("Indice_Titulo"):SetText(titulo)
+
+    local i = 1
+    while true do
+        local fila = GetControl("Indice_Fila" .. i)
+        local pagina = GetControl("Indice_FilaPagina" .. i)
+        local entrada = entradas[i]
+        if not entrada and not fila then break end
+
+        if not fila then
+            fila = WINDOW_MANAGER:CreateControl("Indice_Fila" .. i, ventana, CT_LABEL)
+            fila:SetFont(FUENTE_FILAS)
+            fila:SetDimensions(FILA_ANCHO, FILA_SEPARACION)
+            fila:SetAnchor(TOPLEFT, libro, TOPLEFT, FILA_X, FILA_Y + (i - 1) * FILA_SEPARACION)
+
+            pagina = WINDOW_MANAGER:CreateControl("Indice_FilaPagina" .. i, ventana, CT_LABEL)
+            pagina:SetFont(FUENTE_FILAS)
+            pagina:SetDimensions(PAGINA_ANCHO, FILA_SEPARACION)
+            pagina:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+            pagina:SetAnchor(TOPLEFT, libro, TOPLEFT, PAGINA_X, FILA_Y + (i - 1) * FILA_SEPARACION)
+            pagina:SetColor(0, 0, 0, 1)
+        end
+
+        if entrada then
+            fila:SetText(entrada.texto)
+            pagina:SetText(entrada.pagina or "")
+            fila:SetColor(0, 0, 0, 1)
+            ValkAddon.AddHoverEffect(fila:GetName(), TextColor.Normal, TextColor.Hover, entrada.alPulsar)
+        end
+        fila:SetHidden(entrada == nil)
+        pagina:SetHidden(entrada == nil)
+        i = i + 1
+    end
+end
+
+-- Índice del Grimorio: las categorías de habilidades de combate.
+-- El número es el mismo de antes: la página en la que termina cada categoría.
+function ValkAddon.MostrarIndiceGrimorio()
+    local entradas = {}
+    local acumuladas = 0
+    for _, categoria in ipairs(CategoriasGrimorio()) do
+        acumuladas = acumuladas + categoria.paginas
+        local nombre = categoria.nombre
+        table.insert(entradas, {
+            texto = nombre,
+            pagina = acumuladas,
+            alPulsar = function()
+                ValkAddon.ShowGrimorioPage(nombre, { 0, 1 })
+                GetControl("GrimorioIndice"):SetHidden(true)
+            end,
+        })
+    end
+    ValkAddon.indiceActual = "grimorio"
+    EscribirIndice("Grimorio", entradas)
+end
+
+-- Índice del Codex: sus secciones. El número es la página donde empieza cada una.
+-- Las secciones que aún no tienen contenido ocupan 2 páginas y no se pueden pulsar.
+function ValkAddon.MostrarIndiceCodex()
+    local paginasGrimorio = 0
+    for _, categoria in ipairs(CategoriasGrimorio()) do
+        paginasGrimorio = paginasGrimorio + categoria.paginas
+    end
+
+    local secciones = {
+        { texto = "Información de Personaje", paginas = 2 },
+        { texto = "Características", paginas = 2 },
+        { texto = "Inventario y Recursos", paginas = 2 },
+        { texto = "Territorios", paginas = 2 },
+        { texto = "Mapa", paginas = 2 },
+        { texto = "Hueste de la Casa Nobiliaria", paginas = 2 },
+        { texto = "Grimorio", paginas = paginasGrimorio, alPulsar = ValkAddon.MostrarIndiceGrimorio },
+        { texto = "Recetario de profesiones", paginas = 2 },
+    }
+
+    local pagina = 2
+    for _, seccion in ipairs(secciones) do
+        seccion.pagina = pagina
+        pagina = pagina + seccion.paginas
+    end
+
+    ValkAddon.indiceActual = "codex"
+    EscribirIndice("Índice", secciones)
+end
+
+-- Cinta INDICE de la ventana del índice: desde el índice del Grimorio vuelve al del Codex
+function ValkAddon.VolverAlIndiceCodex()
+    if ValkAddon.indiceActual ~= "codex" then
+        PlaySound("Book_PageTurn")
+        ValkAddon.MostrarIndiceCodex()
+    end
+end
+
+-- Se llama al cargar el addon y al abrir el libro: escribe las cintas y muestra el índice del Codex
 function ValkAddon.ShowGrimorio()
     EscribirCintas()
 
-    local indexData = ValkGrimoireData
-    if not indexData or #indexData == 0 then
+    if not ValkGrimoireData or #ValkGrimoireData == 0 then
         d("No hay datos para mostrar en el índice")
         return
     end
 
-    -- Índice
-    local tituloControl = GetControl("Indice_Titulo")
-    if tituloControl then
-        tituloControl:SetText("Índice")
-    end
-
-    local usedTitle = ""
-    local storedPages = 0
-    for i, item in ipairs(indexData) do
-        if not item.Z then
-            break
-        end
-
-        if usedTitle ~= item.Nombre then
-            local tituloLabel = GetControl("Indice_Titulo" .. item.Z)
-            local paginaLabel = GetControl("Indice_TPagina" .. item.Z)
-            local pages = CalculatePagesPerTitle(item.Nombre)
-
-            if tituloLabel and paginaLabel then
-                tituloLabel:SetText(item.Nombre or "")
-                paginaLabel:SetText(storedPages + pages)
-            else
-                d("Grimorio: no hay espacio en el índice para la categoría " .. item.Z .. " (" .. (item.Nombre or "") .. ")")
-            end
-
-            storedPages = storedPages + pages
-            if storedPages % 2 == 1 then
-                storedPages = storedPages + 1
-            end
-        end
-
-        usedTitle = item.Nombre
-    end
-
-    -- Agregar efectos de hover a los ítems del índice
-    for i = 1, 100 do
-        if not GetControl("Indice_Titulo" .. i) then
-            break
-        end
-        ValkAddon.AddHoverEffect(GetControl("Indice_Titulo" .. i):GetName(), TextColor.Normal, TextColor.Hover)
-    end
+    ValkAddon.MostrarIndiceCodex()
 end
 
 function ValkAddon.NavigateGrimorio(direction)
@@ -484,15 +580,22 @@ function ValkAddon.NavigateGrimorio(direction)
     ValkAddon.ShowGrimorioPage(ValkAddon.currentTitle, newVista)
 end
 
-function ValkAddon.AddHoverEffect(label, normalColor, hoverColor)
+-- Resalta una fila del índice al pasar el ratón y ejecuta alPulsar al hacer clic.
+-- Sin alPulsar la fila queda como texto normal (sección sin contenido todavía).
+function ValkAddon.AddHoverEffect(label, normalColor, hoverColor, alPulsar)
     local labelControl = GetControl(label)
     if not labelControl then
         d("|cFF0000Error:|r Control no encontrado: " .. label)
         return
     end
 
-    -- Habilitamos el MouseEnabled para el control
-    labelControl:SetMouseEnabled(true)
+    labelControl:SetMouseEnabled(alPulsar ~= nil)
+    if not alPulsar then
+        labelControl:SetHandler("OnMouseEnter", nil)
+        labelControl:SetHandler("OnMouseExit", nil)
+        labelControl:SetHandler("OnMouseUp", nil)
+        return
+    end
 
     -- Convertir los colores hexadecimales a formato ZO
     local function ParseColor(hexColor)
@@ -513,7 +616,9 @@ function ValkAddon.AddHoverEffect(label, normalColor, hoverColor)
     end)
 
     labelControl:SetHandler("OnMouseUp", function()
-        ValkAddon.ShowGrimorioPage(labelControl:GetText(), {0, 1})
-        GetControl("GrimorioIndice"):SetHidden(true)
+        -- Al cambiar de índice la fila se queda bajo el ratón: se devuelve a su color normal
+        local r, g, b = ParseColor(normalColor)
+        labelControl:SetColor(r / 255, g / 255, b / 255, 1)
+        alPulsar()
     end)
 end
