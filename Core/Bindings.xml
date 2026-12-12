@@ -13,7 +13,7 @@
                 <Up>ValkAddon.ArbriTablon()</Up>
             </Action>        
             <Action name="CERCONEADDON_PJINFO">
-                <Up>ValkAddon.ShowSimpleData()</Up>
+                <Up>ValkAddon.VerPersonajeEnCodex()</Up>
             </Action>        
         </Category>
     </Layer>

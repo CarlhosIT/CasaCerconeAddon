@@ -2,11 +2,11 @@ local LibChatMessage = LibChatMessage
 local chat = LibChatMessage("|cFF0020Valk Addon|r", "|cFF0020CA|r")  
 
 SLASH_COMMANDS["/pjinfo"] = function(name)
-    ValkAddon.ShowSimpleData(name)
+    ValkAddon.VerPersonajeEnCodex(name)
   end
   
   SLASH_COMMANDS["/cerrarpj"] = function(extra)
-    ValkAddon.ClosePjUI()
+    ValkAddon.CerrarCodex()
   end
   
   SLASH_COMMANDS["/selectpj"] = function(namePj)

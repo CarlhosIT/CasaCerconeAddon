@@ -387,8 +387,12 @@ function ValkAddon.BackToIndex()
 
     grimoire:SetHidden(true)
     grimIndex:SetHidden(false)
-    -- Las páginas son del Grimorio: se vuelve a su índice
-    ValkAddon.MostrarIndiceGrimorio()
+    -- Se vuelve al índice del que se vino: el del Recetario o el del Grimorio
+    if ValkAddon.indiceActual == "recetario" then
+        ValkAddon.MostrarIndiceRecetario()
+    else
+        ValkAddon.MostrarIndiceGrimorio()
+    end
 end
 
 -- Cinta MISIONES: cierra el grimorio (índice o página de un tema) y abre el tablón
@@ -441,6 +445,7 @@ end
 -- El libro (Codex) tiene dos índices que se dibujan en la misma ventana "GrimorioIndice":
 --   * el índice del Codex: sus secciones (solo "Grimorio" tiene contenido por ahora)
 --   * el índice del Grimorio: las categorías de habilidades, que abren sus páginas
+--   * el índice del Recetario: las profesiones, que abren sus páginas igual que el Grimorio
 
 -- Categorías de la hoja que son profesiones: no van en el Grimorio, irán en el Recetario de profesiones
 local PROFESIONES = {
@@ -460,13 +465,14 @@ local PAGINA_X = 575        -- donde empieza el número de página
 local PAGINA_ANCHO = 50
 local FUENTE_FILAS = FUENTE_ADDON .. "|32"
 
--- Categorías del Grimorio en el orden de la hoja, con las páginas que ocupa cada una
-local function CategoriasGrimorio()
+-- Categorías de la hoja en su orden, con las páginas que ocupa cada una.
+-- Sin parámetro: las del Grimorio; con profesiones = true: las del Recetario
+local function CategoriasGrimorio(profesiones)
     local categorias = {}
     local vistas = {}
     for _, item in ipairs(ValkGrimoireData or {}) do
         local nombre = item.Nombre
-        if nombre and not vistas[nombre] and not PROFESIONES[nombre] then
+        if nombre and not vistas[nombre] and (PROFESIONES[nombre] == true) == (profesiones == true) then
             vistas[nombre] = true
             table.insert(categorias, { nombre = nombre, paginas = CalculatePagesPerTitle(nombre) })
         end
@@ -514,12 +520,12 @@ local function EscribirIndice(titulo, entradas)
     end
 end
 
--- Índice del Grimorio: las categorías de habilidades de combate.
--- El número es el mismo de antes: la página en la que termina cada categoría.
-function ValkAddon.MostrarIndiceGrimorio()
+-- Escribe el índice de unas categorías (Grimorio o Recetario): cada fila abre sus páginas.
+-- El número es la página en la que termina cada categoría, contando desde el principio de ese índice.
+local function MostrarIndiceCategorias(id, titulo, profesiones)
     local entradas = {}
     local acumuladas = 0
-    for _, categoria in ipairs(CategoriasGrimorio()) do
+    for _, categoria in ipairs(CategoriasGrimorio(profesiones)) do
         acumuladas = acumuladas + categoria.paginas
         local nombre = categoria.nombre
         table.insert(entradas, {
@@ -531,8 +537,18 @@ function ValkAddon.MostrarIndiceGrimorio()
             end,
         })
     end
-    ValkAddon.indiceActual = "grimorio"
-    EscribirIndice("Grimorio", entradas)
+    ValkAddon.indiceActual = id
+    EscribirIndice(titulo, entradas)
+end
+
+-- Índice del Grimorio: las habilidades de combate
+function ValkAddon.MostrarIndiceGrimorio()
+    MostrarIndiceCategorias("grimorio", "Grimorio")
+end
+
+-- Índice del Recetario: las profesiones (Herrería, Alquimia...)
+function ValkAddon.MostrarIndiceRecetario()
+    MostrarIndiceCategorias("recetario", "Recetarios de Profesión", true)
 end
 
 -- Índice del Codex: sus secciones. El número es la página donde empieza cada una.
@@ -542,8 +558,13 @@ function ValkAddon.MostrarIndiceCodex()
     for _, categoria in ipairs(CategoriasGrimorio()) do
         paginasGrimorio = paginasGrimorio + categoria.paginas
     end
+    local paginasRecetario = 0
+    for _, categoria in ipairs(CategoriasGrimorio(true)) do
+        paginasRecetario = paginasRecetario + categoria.paginas
+    end
 
-    -- Las que tienen alPulsar ya tienen contenido (Información, Características e Inventario están en CodexFunctions.lua)
+    -- Las que tienen alPulsar ya tienen contenido (Información, Características e Inventario están en CodexFunctions.lua;
+    -- Grimorio y Recetario abren su propio índice)
     local secciones = {
         { texto = "Información de Personaje", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("info") end },
         { texto = "Características", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("caracteristicas") end },
@@ -552,7 +573,7 @@ function ValkAddon.MostrarIndiceCodex()
         { texto = "Mapa", paginas = 2 },
         { texto = "Hueste de la Casa Nobiliaria", paginas = 2 },
         { texto = "Grimorio", paginas = paginasGrimorio, alPulsar = ValkAddon.MostrarIndiceGrimorio },
-        { texto = "Recetario de profesiones", paginas = 2 },
+        { texto = "Recetario de profesiones", paginas = paginasRecetario, alPulsar = ValkAddon.MostrarIndiceRecetario },
     }
 
     local pagina = 2

@@ -130,7 +130,8 @@ end
 
 -- Personaje del jugador conectado, buscado igual que en la ficha
 local function PersonajeDelJugador()
-    local indice = tonumber(ValkAddon.SearchpjByName(GetUnitName("player")))
+    -- SearchpjByName no devuelve nada si no lo encuentra (y tonumber() sin valor da error)
+    local indice = tonumber(ValkAddon.SearchpjByName(GetUnitName("player")) or "")
     return indice and ValkPjData[indice]
 end
 
@@ -299,9 +300,14 @@ local SECCIONES = {
     { id = "inventario", contenedor = "Codex_Inv", dibujar = DibujarInventario },
 }
 
--- Abre una sección del Codex desde el índice o con las flechas
-function ValkAddon.AbrirSeccionCodex(id)
-    local pj = PersonajeDelJugador()
+-- Personaje que se está viendo: nil es el del jugador; /pjinfo Nombre pone otro
+local pjMostrado = nil
+
+-- Abre una sección del Codex. Desde el índice se llama sin otroPj (se ve el tuyo);
+-- las flechas y /pjinfo pasan el personaje que se estaba viendo
+function ValkAddon.AbrirSeccionCodex(id, otroPj)
+    pjMostrado = otroPj
+    local pj = pjMostrado or PersonajeDelJugador()
     if not pj then
         chat:Print("No se encontró tu personaje en los datos del Codex")
         return
@@ -335,7 +341,7 @@ function ValkAddon.NavegarCodex(direccion)
     for i, seccion in ipairs(SECCIONES) do
         if seccion.id == ValkAddon.seccionCodex then
             local destino = SECCIONES[i + direccion]
-            if destino then ValkAddon.AbrirSeccionCodex(destino.id) end
+            if destino then ValkAddon.AbrirSeccionCodex(destino.id, pjMostrado) end
             return
         end
     end
@@ -349,4 +355,37 @@ function ValkAddon.VolverDelCodexAlIndice()
     GetControl("GrimorioIndice"):SetHidden(false)
     PlaySound("Book_PageTurn")
     ValkAddon.MostrarIndiceCodex()
+end
+
+-- Cierra el Codex abierto en una sección; el índice se queda donde estaba el libro
+function ValkAddon.CerrarCodex()
+    local codex = GetControl("Codex")
+    if codex:IsHidden() then return end
+    ValkAddon.MoverIndiceA(codex)
+    codex:SetHidden(true)
+    PlaySound("BOOK_CLOSE")
+    SetGameCameraUIMode(false)
+end
+
+-- /pjinfo y el atajo de la ficha: abren el Codex en "Información de Personaje".
+--   /pjinfo Nombre -> la ficha de ese personaje (desde ahí las flechas siguen con él)
+--   /pjinfo solo o el atajo -> abre o cierra tu propia ficha
+function ValkAddon.VerPersonajeEnCodex(nombre)
+    local pj = nil
+    if nombre and nombre ~= "" then
+        local indice = tonumber(ValkAddon.SearchpjByName(nombre) or "")
+        if not indice then return end -- SearchpjByName ya avisa por el chat
+        pj = ValkPjData[indice]
+    elseif not GetControl("Codex"):IsHidden() then
+        return ValkAddon.CerrarCodex()
+    end
+
+    -- Si el libro estaba abierto en el índice o en el Grimorio, se cambia a la ficha en el mismo sitio
+    local grimorio = GetControl("Grimorio")
+    if not grimorio:IsHidden() then
+        ValkAddon.MoverIndiceA(grimorio)
+        grimorio:SetHidden(true)
+    end
+    ValkAddon.AbrirSeccionCodex("info", pj)
+    SetGameCameraUIMode(true)
 end
