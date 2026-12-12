@@ -144,6 +144,8 @@ local BOTON_USAR_ALTO = 40
 local BOTON_USAR_MARGEN = 4  -- separación entre el botón y el texto, a cada lado
 local LARGO_MAX_CHAT = 350   -- ESO no deja escribir mensajes más largos
 local FUENTE_DESCRIPCION = FUENTE_ADDON .. "|" .. TAM_DESCRIPCION
+-- Ancho de las etiquetas de descripción y valores (Dimensions x="415" en Grimorio.xml)
+local ANCHO_TEXTO_PAGINA = 415
 
 -- Habilidad que hay en cada casilla de la página (1 a 6), para saber qué escribir al pulsar "Usar"
 ValkAddon.habilidadesEnPagina = {}
@@ -186,17 +188,17 @@ local function BotonUsar(i)
     return boton
 end
 
--- Deja escrita en el chat de grupo la mecánica de la habilidad, terminando en [OBJETIVO].
--- Un addon no puede enviar mensajes por sí solo: el jugador cambia [OBJETIVO] y pulsa Enter.
+-- Deja escrita en el chat de grupo la mecánica de la habilidad, terminando en [OBJETIVO: ---].
+-- Un addon no puede enviar mensajes por sí solo: el jugador cambia [OBJETIVO: ---] y pulsa Enter.
 function ValkAddon.UsarHabilidad(i)
     local item = ValkAddon.habilidadesEnPagina[i]
     if not item then return end
 
     local nombre = NombreHabilidad(item.Descripcion) or ""
     local valores = (item.Valores or ""):gsub("%s*\n%s*", " ")
-    local final = " [OBJETIVO]"
+    local final = " [OBJETIVO: ---]"
 
-    -- Si no cabe en el chat, se recorta la mecánica (nunca el nombre ni [OBJETIVO])
+    -- Si no cabe en el chat, se recorta la mecánica (nunca el nombre ni [OBJETIVO: ---])
     local espacio = LARGO_MAX_CHAT - #nombre - 2 - #final
     if #valores > espacio then
         local corte = espacio - 3
@@ -253,8 +255,10 @@ function ValkAddon.AssignText(item, i)
     end
 
     -- La altura de cada bloque depende del largo de su texto, así el siguiente bloque empieza justo debajo
-    local descXmlWidth = descriptionControl:GetWidth()
-    local valXmlWidth = valuesControl:GetWidth()
+    -- Ancho fijo del XML: GetWidth() devuelve el ancho ya escalado al tamaño de la pantalla, y
+    -- volver a fijarlo con SetDimensions encogía la etiqueta en cada consulta (cabían menos palabras)
+    local descXmlWidth = ANCHO_TEXTO_PAGINA
+    local valXmlWidth = ANCHO_TEXTO_PAGINA
 
     descriptionControl:SetDimensions(descXmlWidth,
         EstimarAlturaTexto(textoParaAltura, descXmlWidth, TAM_DESCRIPCION) + ESPACIO_DESCRIPCION)
