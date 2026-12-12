@@ -229,7 +229,7 @@ local function DibujarCaracteristicas(pj)
     Texto(c, p .. "Profesion", PAGINA_DER, 570, 32, NEGRO):SetText((profesion == SIN_DATO and "Profesión" or profesion) .. ":")
     Barras(c, p .. "BarraProfesion", PAGINA_DER, 607, nil, 3, 1)
 
-    Texto(c, p .. "Linaje", PAGINA_DER, 650, 32, NEGRO):SetText("Linaje:")
+    Texto(c, p .. "Linaje", PAGINA_DER, 650, 32, NEGRO):SetText("Linaje Valkadian:")
     Barras(c, p .. "BarraLinaje", PAGINA_DER, 687, combate.Linaje, 3, 1)
 end
 
