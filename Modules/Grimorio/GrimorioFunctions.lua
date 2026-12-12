@@ -6,17 +6,25 @@ local TextColor = {
     Hover = "800000"
 }
 
-local Assets = {{"Hoja de la Noche", "CerconeAddon/Assets/Grimoire/NB.dds"}, {"Arcanista", "CerconeAddon/Assets/Grimoire/Arcanista.dds"},
-          {"Nigromante", "CerconeAddon/Assets/Grimoire/Necromancer.dds"}, {"Caballero Dragón", "CerconeAddon/Assets/Grimoire/DK.dds"},
-          {"Brujo", "CerconeAddon/Assets/Grimoire/Sorcerer.dds"}, {"Templario Oscuro", "CerconeAddon/Assets/Grimoire/Templar.dds"},
-          {"Guardián", "CerconeAddon/Assets/Grimoire/Warden.dds"},
-          {"Ingeniería de Clockwork", "CerconeAddon/Assets/Grimoire/IngClockwork.dds"},
-          {"Sastrería", "CerconeAddon/Assets/Grimoire/Sastreria.dds"}, {"Alquimia", "CerconeAddon/Assets/Grimoire/Alquimia.dds"},
-          {"Herrería", "CerconeAddon/Assets/Grimoire/Herreria.dds"},
-          {"Arte de la Guerra", "CerconeAddon/Assets/Grimoire/Arte_de_la_Guerra.dds"},
-          {"Linaje Indómito", "CerconeAddon/Assets/Grimoire/Linaje_Indomito.dds"},
-          {"Monturas Exóticas", "CerconeAddon/Assets/Grimoire/Monturas_Exoticas.dds"},
-          {"Linaje Cercone", "CerconeAddon/Assets/Grimoire/Linaje_Cercone.dds"}}
+-- Icono de cada categoría del Grimorio (el nombre tal como viene en la hoja)
+local Assets = {
+    {"Hoja de la Noche", "CerconeAddon/Assets/Grimoire/NB.dds"},
+    {"Nigromante", "CerconeAddon/Assets/Grimoire/Necromancer.dds"},
+    {"Arcanista", "CerconeAddon/Assets/Grimoire/Arcanista.dds"},
+    {"Caballero Dragón", "CerconeAddon/Assets/Grimoire/DK.dds"},
+    {"Brujo", "CerconeAddon/Assets/Grimoire/Sorcerer.dds"},
+    {"Guardián", "CerconeAddon/Assets/Grimoire/Warden.dds"},
+    {"Templario Oscuro", "CerconeAddon/Assets/Grimoire/Templar.dds"},
+    {"Arte de la Guerra", "CerconeAddon/Assets/Grimoire/Arte_de_la_Guerra.dds"},
+    {"Linaje Valken", "CerconeAddon/Assets/Grimoire/Linaje-Valken.dds"},
+    {"Linaje Kadian", "CerconeAddon/Assets/Grimoire/Linaje-Kadian.dds"},
+    {"Habilidades de Casa Nobiliaria", "CerconeAddon/Assets/Grimoire/Casa-Nobiliaria.dds"},
+    {"Herrería", "CerconeAddon/Assets/Grimoire/Herreria.dds"},
+    {"Ingeniería Dwemer", "CerconeAddon/Assets/Grimoire/Ing-Dwemer.dds"},
+    {"Sastrería", "CerconeAddon/Assets/Grimoire/Sastreria.dds"},
+    {"Alquimia", "CerconeAddon/Assets/Grimoire/Alquimia.dds"},
+    {"Carpintería", "CerconeAddon/Assets/Grimoire/Carpinteria.dds"},
+}
 
 -- Tamaño del grimorio en el XML (el dds es 984x908; se agranda a 1346x1242 manteniendo la proporción, el ancho en el que se diseñó el contenido)
 local LIBRO_ANCHO = 1346
@@ -32,7 +40,7 @@ function ValkAddon.AjustarGrimorioAPantalla()
         (GuiRoot:GetHeight() * margen) / LIBRO_ALTO
     )
 
-    for _, nombre in ipairs({ "Grimorio", "GrimorioIndice" }) do
+    for _, nombre in ipairs({ "Grimorio", "GrimorioIndice", "Codex" }) do
         local ventana = GetControl(nombre)
         if ventana then
             ventana:SetScale(escala)
@@ -47,8 +55,8 @@ local CINTAS = {
     CintaMisiones = { texto = "MISIONES", tamLetra = 20 },
 }
 -- Las cintas están dibujadas en las dos ventanas del libro (la página y el índice);
--- en el XML cada zona se llama prefijo + nombre de la cinta, p. ej. "Indice_CintaMisiones"
-local VENTANAS_CON_CINTAS = { "Grimorio_", "Indice_" }
+-- (y en la ventana del Codex); en el XML cada zona se llama prefijo + nombre de la cinta, p. ej. "Indice_CintaMisiones"
+local VENTANAS_CON_CINTAS = { "Grimorio_", "Indice_", "Codex_" }
 local FUENTE_CINTAS = FUENTE_ADDON
 
 -- Crea (la primera vez) una etiqueta por letra y las reparte a lo alto de la zona,
@@ -172,6 +180,7 @@ local function BotonUsar(i)
         boton:SetHandler("OnMouseEnter", function(self) self:SetAlpha(0.75) end)
         boton:SetHandler("OnMouseExit", function(self) self:SetAlpha(1) end)
         boton:SetHandler("OnClicked", function() ValkAddon.UsarHabilidad(i) end)
+        ValkAddon.CursorDeMano(boton)
     end
     return boton
 end
@@ -360,13 +369,20 @@ function ValkAddon.ShowGrimorioPage(title, vista)
     grimoire:SetHidden(false)
 end
 
+-- Coloca el índice exactamente donde está otra ventana del libro (páginas del Grimorio o del Codex)
+-- y guarda esa posición, para que al volver al índice el libro no salte de sitio
+function ValkAddon.MoverIndiceA(ventana)
+    local grimIndex = GetControl("GrimorioIndice")
+    grimIndex:ClearAnchors()
+    grimIndex:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, ventana:GetLeft(), ventana:GetTop())
+    ValkAddon.vars.windows["GrimorioIndice"] = { left = ventana:GetLeft(), top = ventana:GetTop() }
+end
+
 function ValkAddon.BackToIndex()
     local grimoire = GetControl("Grimorio")
     local grimIndex = GetControl("GrimorioIndice")
 
-    grimIndex:ClearAnchors()
-    grimIndex:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimoire:GetLeft(), grimoire:GetTop())
-    ValkAddon.vars.windows["GrimorioIndice"] = { left = grimoire:GetLeft(), top = grimoire:GetTop() }
+    ValkAddon.MoverIndiceA(grimoire)
 
     grimoire:SetHidden(true)
     grimIndex:SetHidden(false)
@@ -378,16 +394,18 @@ end
 function ValkAddon.IrAlTablon()
     local grimoire = GetControl("Grimorio")
     local grimIndex = GetControl("GrimorioIndice")
+    local codex = GetControl("Codex")
 
-    -- Si estaba en una página, el índice se reabrirá donde quedó la página
+    -- Si estaba en una página (del Grimorio o del Codex), el índice se reabrirá donde quedó
     if not grimoire:IsHidden() then
-        grimIndex:ClearAnchors()
-        grimIndex:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, grimoire:GetLeft(), grimoire:GetTop())
-        ValkAddon.vars.windows["GrimorioIndice"] = { left = grimoire:GetLeft(), top = grimoire:GetTop() }
+        ValkAddon.MoverIndiceA(grimoire)
+    elseif codex and not codex:IsHidden() then
+        ValkAddon.MoverIndiceA(codex)
     end
 
     grimoire:SetHidden(true)
     grimIndex:SetHidden(true)
+    if codex then codex:SetHidden(true) end
     PlaySound("BOOK_CLOSE")
 
     -- ArbriTablon abre o cierra: solo se llama si el tablón está cerrado, para que siempre lo abra
@@ -524,9 +542,10 @@ function ValkAddon.MostrarIndiceCodex()
         paginasGrimorio = paginasGrimorio + categoria.paginas
     end
 
+    -- Las que tienen alPulsar ya tienen contenido (Información y Características están en CodexFunctions.lua)
     local secciones = {
-        { texto = "Información de Personaje", paginas = 2 },
-        { texto = "Características", paginas = 2 },
+        { texto = "Información de Personaje", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("info") end },
+        { texto = "Características", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("caracteristicas") end },
         { texto = "Inventario y Recursos", paginas = 2 },
         { texto = "Territorios", paginas = 2 },
         { texto = "Mapa", paginas = 2 },
@@ -591,6 +610,7 @@ function ValkAddon.AddHoverEffect(label, normalColor, hoverColor, alPulsar)
 
     labelControl:SetMouseEnabled(alPulsar ~= nil)
     if not alPulsar then
+        ValkAddon.CursorDeMano(labelControl, false)
         labelControl:SetHandler("OnMouseEnter", nil)
         labelControl:SetHandler("OnMouseExit", nil)
         labelControl:SetHandler("OnMouseUp", nil)
@@ -621,4 +641,7 @@ function ValkAddon.AddHoverEffect(label, normalColor, hoverColor, alPulsar)
         labelControl:SetColor(r / 255, g / 255, b / 255, 1)
         alPulsar()
     end)
+
+    -- Al final: los manejadores con nombre de la mano conviven con los de color de arriba
+    ValkAddon.CursorDeMano(labelControl)
 end

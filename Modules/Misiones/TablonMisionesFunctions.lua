@@ -7,6 +7,7 @@ local Estilos = {
   ["Indomitus"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Indomitus.dds",
   ["Trevelyan"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Trevelyan.dds",
   ["Valkadian"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Valkadian.dds",
+  ["Vathorian"] = "CerconeAddon/Assets/MissionBoard/Pergamino-Vathorian.dds",
   ["Blanco"] = "CerconeAddon/Assets/MissionBoard/Pergamino-en-Blanco.dds",
 }
 

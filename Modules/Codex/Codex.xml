@@ -1,0 +1,56 @@
+<GuiXml>
+    <Controls>
+        <!-- Ventana de las secciones del Codex (Informacion de Personaje, Caracteristicas...).
+             Es el mismo libro que el Grimorio; el contenido de cada seccion lo crea CodexFunctions.lua -->
+        <TopLevelControl name="Codex" clampedToScreen="false" movable="true" mouseEnabled="true" hidden="true" resizeHandleSize="10">
+            <Dimensions x="1346" y="1242"/>
+            <Anchor point="CENTER" relativeTo="GUI_ROOT" relativePoint="CENTER" offsetX="0" offsetY="0" />
+            <Controls>
+                <Texture name="Codex_Libro" textureFile="CerconeAddon/Assets/Grimoire/Interface-principal-v2.0.dds">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="0" />
+                    <Dimensions x="1346" y="1242"/>
+                </Texture>
+
+                <!-- Zonas de texto de las cintas inferiores: GrimorioFunctions.lua crea una letra por linea dentro de cada una -->
+                <Control name="Codex_CintaIndice">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="404" offsetY="961"/>
+                    <Dimensions x="55" y="158"/>
+                </Control>
+                <Control name="Codex_CintaMisiones">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="958" offsetY="952"/>
+                    <Dimensions x="55" y="132"/>
+                </Control>
+
+                <!-- Botones de navegacion: mismas posiciones que en Grimorio.xml -->
+                <Button name="Codex_BtnPrev" text="Anterior">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="109" offsetY="844"/>
+                    <Dimensions x="90" y="90"/>
+                    <OnClicked>
+                        ValkAddon.NavegarCodex(-1)
+                    </OnClicked>
+                </Button>
+                <Button name="Codex_BtnNext" text="Siguiente">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="1222" offsetY="836"/>
+                    <Dimensions x="90" y="90"/>
+                    <OnClicked>
+                        ValkAddon.NavegarCodex(1)
+                    </OnClicked>
+                </Button>
+                <Button name="Codex_BtnIndice" text="Indice">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="410" offsetY="990"/>
+                    <Dimensions x="70" y="220"/>
+                    <OnClicked>
+                        ValkAddon.VolverDelCodexAlIndice()
+                    </OnClicked>
+                </Button>
+                <Button name="Codex_BtnMisiones" text="Misiones">
+                    <Anchor point="CENTER" relativeTo="Codex_Libro" relativePoint="TOPLEFT" offsetX="958" offsetY="990"/>
+                    <Dimensions x="70" y="220"/>
+                    <OnClicked>
+                        ValkAddon.IrAlTablon()
+                    </OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

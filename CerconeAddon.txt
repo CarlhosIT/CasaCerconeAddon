@@ -10,6 +10,7 @@ Modules/FichaPj/UIMenuFunctions.lua
 Modules/Duelo/PjDuelFunctions.lua
 Core/SlashCommands.lua
 Modules/Grimorio/GrimorioFunctions.lua
+Modules/Codex/CodexFunctions.lua
 Modules/Misiones/TablonMisionesFunctions.lua
 ValkClient/ValkPjData.lua
 ValkClient/ValkGrimData.lua
@@ -18,6 +19,7 @@ Core/Bindings.xml
 Modules/FichaPj/CerconePjSimpleUI.xml
 Modules/Grimorio/Grimorio.xml
 Modules/Grimorio/GrimorioIndice.xml
+Modules/Codex/Codex.xml
 Modules/Duelo/CerconePjDuel.xml
 Modules/Misiones/TablonMisiones.xml
 Modules/Misiones/Mision.xml
