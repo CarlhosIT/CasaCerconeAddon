@@ -224,10 +224,9 @@ local function DibujarCaracteristicas(pj)
     Texto(c, p .. "Arte", PAGINA_DER, 425, 32, NEGRO):SetText("Arte de la Guerra:")
     Barras(c, p .. "BarraArte", PAGINA_DER, 462, combate.ArteDeGuerra, 3, 3)
 
-    -- La hoja aún no tiene casillas de lecciones de profesión: salen todas sin aprender
-    local profesion = Valor(datos.Profesion)
-    Texto(c, p .. "Profesion", PAGINA_DER, 570, 32, NEGRO):SetText((profesion == SIN_DATO and "Profesión" or profesion) .. ":")
-    Barras(c, p .. "BarraProfesion", PAGINA_DER, 607, nil, 3, 1)
+    -- Una sola casilla: la de "Especialización de Casa Nobiliaria" del ROSTER (EspCasaNob)
+    Texto(c, p .. "EspCasa", PAGINA_DER, 570, 32, NEGRO):SetText("Especialización de Casa Nobiliaria:")
+    Barras(c, p .. "BarraEspCasa", PAGINA_DER, 607, combate.EspCasaNob, 1, 1)
 
     Texto(c, p .. "Linaje", PAGINA_DER, 650, 32, NEGRO):SetText("Linaje Valkadian:")
     Barras(c, p .. "BarraLinaje", PAGINA_DER, 687, combate.Linaje, 3, 1)
