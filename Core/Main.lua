@@ -55,6 +55,78 @@ local CONTROLES_CLICABLES = {
   "CerrarPjInfo",
 }
 
+-- ================= Cerrar con ESC =================
+-- ESC cierra solo la ventana de arriba: la última que se abrió o se movió. Cuando ya no queda
+-- ninguna abierta se quita el cursor, para volver a mover la cámara.
+--
+-- ESO, al pulsar ESC, cierra de golpe todas las ventanas registradas con RegisterTopLevel.
+-- Por eso no se registran las nuestras, sino una ventana vacía e invisible ("ValkEscCapture"):
+-- cuando ESC la oculta, cerramos la de arriba y, si quedan más, se vuelve a mostrar.
+local VENTANAS_ESC = { "GrimorioIndice", "Grimorio", "Codex", "Tablon", "Mision", "CerconePjDuel" }
+
+local ventanasAbiertas = {} -- pila: la última es la de arriba
+local capturaEsc
+
+local function QuitarDeLaPila(ventana)
+  for i = #ventanasAbiertas, 1, -1 do
+    if ventanasAbiertas[i] == ventana then table.remove(ventanasAbiertas, i) end
+  end
+end
+
+local function PonerArriba(ventana)
+  QuitarDeLaPila(ventana)
+  table.insert(ventanasAbiertas, ventana)
+  capturaEsc:SetHidden(false)
+end
+
+-- Se mira un instante después: al pasar del índice al Codex hay un momento sin ninguna visible
+local function QuitarCursorSiNoQuedaNinguna()
+  zo_callLater(function()
+    if #ventanasAbiertas == 0 then
+      capturaEsc:SetHidden(true)
+      SetGameCameraUIMode(false)
+    end
+  end, 1)
+end
+
+-- ESC ocultó la ventana invisible: se cierra solo la de arriba
+local function AlPulsarEsc()
+  local ventana = ventanasAbiertas[#ventanasAbiertas]
+  if not ventana then return end
+  ventana:SetHidden(true) -- su OnHide la quita de la pila
+  -- Si quedan más, se vuelve a mostrar para que el siguiente ESC cierre la siguiente
+  zo_callLater(function()
+    if #ventanasAbiertas > 0 then capturaEsc:SetHidden(false) end
+  end, 1)
+end
+
+local function CerrarConEsc()
+  capturaEsc = WINDOW_MANAGER:CreateTopLevelWindow("ValkEscCapture")
+  capturaEsc:SetHidden(true)
+  capturaEsc:SetHandler("OnHide", AlPulsarEsc)
+  SCENE_MANAGER:RegisterTopLevel(capturaEsc, false)
+
+  for _, nombre in ipairs(VENTANAS_ESC) do
+    local ventana = GetControl(nombre)
+    if ventana then
+      ventana:SetHandler("OnShow", PonerArriba, "ValkPilaVentanas")
+      ventana:SetHandler("OnMoveStart", PonerArriba, "ValkPilaVentanas")
+      ventana:SetHandler("OnHide", function(self)
+        QuitarDeLaPila(self)
+        QuitarCursorSiNoQuedaNinguna()
+      end, "ValkPilaVentanas")
+      -- Por si alguna ya estaba abierta al cargar
+      if not ventana:IsHidden() then PonerArriba(ventana) end
+    end
+  end
+
+  -- Si se cierra una página del libro, el índice se queda donde estaba el libro,
+  -- igual que al cerrarlo con el atajo o las cintas
+  for _, nombre in ipairs({ "Grimorio", "Codex" }) do
+    GetControl(nombre):SetHandler("OnHide", function(self) ValkAddon.MoverIndiceA(self) end, "ValkIndiceSigue")
+  end
+end
+
 -- Método de arranque
 function ValkAddon.OnAddOnLoaded(eventCode, addOnName)
   if(addOnName ~= ValkAddon.name) then return end
@@ -73,6 +145,7 @@ function ValkAddon.OnAddOnLoaded(eventCode, addOnName)
   for _, nombre in ipairs(CONTROLES_CLICABLES) do
     ValkAddon.CursorDeMano(GetControl(nombre))
   end
+  CerrarConEsc()
 end
 
 function ValkAddon.NB1KeyBindToggle()
