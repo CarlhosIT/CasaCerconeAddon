@@ -51,13 +51,14 @@ end
 -- Texto de cada cinta inferior del libro y su tamaño de letra.
 -- Solo mayúsculas sin acentos: cada letra ocupa un byte.
 local CINTAS = {
-    CintaIndice   = { texto = "INDICE",   tamLetra = 24 },
-    CintaMisiones = { texto = "MISIONES", tamLetra = 20 },
+    CintaIndice   = { texto = "INDICE",   tamLetra = 20 },
+    CintaMisiones = { texto = "MISIONES", tamLetra = 16 },
 }
 -- Las cintas están dibujadas en las dos ventanas del libro (la página y el índice);
 -- (y en la ventana del Codex); en el XML cada zona se llama prefijo + nombre de la cinta, p. ej. "Indice_CintaMisiones"
 local VENTANAS_CON_CINTAS = { "Grimorio_", "Indice_", "Codex_" }
-local FUENTE_CINTAS = FUENTE_ADDON
+-- Las cintas usan la letra romana de ESO (tipo Trajan), parecida a la del diseño; el resto del libro, Chiller
+local FUENTE_CINTAS = "$(STONE_TABLET_FONT)"
 
 -- Crea (la primera vez) una etiqueta por letra y las reparte a lo alto de la zona,
 -- así la distancia entre letras es exacta y no depende del interlineado de la fuente
@@ -542,11 +543,11 @@ function ValkAddon.MostrarIndiceCodex()
         paginasGrimorio = paginasGrimorio + categoria.paginas
     end
 
-    -- Las que tienen alPulsar ya tienen contenido (Información y Características están en CodexFunctions.lua)
+    -- Las que tienen alPulsar ya tienen contenido (Información, Características e Inventario están en CodexFunctions.lua)
     local secciones = {
         { texto = "Información de Personaje", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("info") end },
         { texto = "Características", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("caracteristicas") end },
-        { texto = "Inventario y Recursos", paginas = 2 },
+        { texto = "Inventario y Recursos", paginas = 2, alPulsar = function() ValkAddon.AbrirSeccionCodex("inventario") end },
         { texto = "Territorios", paginas = 2 },
         { texto = "Mapa", paginas = 2 },
         { texto = "Hueste de la Casa Nobiliaria", paginas = 2 },

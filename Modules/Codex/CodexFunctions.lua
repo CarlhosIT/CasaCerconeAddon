@@ -232,12 +232,71 @@ local function DibujarCaracteristicas(pj)
     Barras(c, p .. "BarraLinaje", PAGINA_DER, 687, combate.Linaje, 3, 1)
 end
 
+-- Líneas que caben en la página del inventario; si hay más, la última dice "..."
+local MAX_LINEAS_INVENTARIO = 9
+
+-- El inventario es un solo texto en la hoja: cada objeto va en su línea,
+-- separado por saltos de línea, comas o punto y coma ("5 Pociones, 25 Flechas")
+local function LineasInventario(texto)
+    local lineas = {}
+    for parte in tostring(texto or ""):gsub("\r", ""):gmatch("[^\n,;]+") do
+        parte = parte:match("^%s*(.-)%s*$")
+        if parte ~= "" then
+            table.insert(lineas, parte)
+        end
+    end
+    return lineas
+end
+
+-- Recursos: una celda vacía o que aún no existe (Resina, Carbón) se ve como 0, igual que las demás
+local function ValorRecurso(v)
+    local valor = Valor(v)
+    if valor == SIN_DATO then return "0" end
+    return valor
+end
+
+-- Inventario y Recursos: objetos y Valkens a la izquierda, recursos en dos columnas a la derecha
+local function DibujarInventario(pj)
+    local p = "Codex_Inv"
+    local c = Contenedor(p)
+
+    -- Página izquierda
+    Texto(c, p .. "Titulo", PAGINA_IZQ, 215, 52, ROJO):SetText("Inventario")
+    local lineas = LineasInventario(pj.Inventario)
+    if #lineas == 0 then
+        lineas = { "Vacío" }
+    elseif #lineas > MAX_LINEAS_INVENTARIO then
+        lineas[MAX_LINEAS_INVENTARIO] = "..."
+    end
+    for i = 1, MAX_LINEAS_INVENTARIO do
+        Texto(c, p .. "Objeto" .. i, 250, 300 + (i - 1) * 44, 34, NEGRO, 360, true):SetText(lineas[i] or "")
+    end
+    Texto(c, p .. "Valkens", PAGINA_IZQ, 705, 44, ROJO):SetText("Valkens: " .. Valor((pj.Valkens or {}).Total))
+
+    -- Página derecha: Resina y Carbón aún no están en la hoja (salen 0)
+    local recursos = pj.Recursos or {}
+    Texto(c, p .. "TituloRecursos", PAGINA_DER, 215, 52, ROJO):SetText("Recursos")
+    local columnas = {
+        { x = 755, { "Madera", recursos.Madera }, { "Resina", recursos.Resina }, { "Minerales", recursos.Minerales },
+                   { "Carbón", recursos.Carbon }, { "Telas", recursos.Telas }, { "Pieles", recursos.Pieles } },
+        { x = 955, { "Gemas", recursos.Gemas }, { "Chatarra", recursos.Chatarra }, { "Solventes", recursos.Solventes },
+                   { "Plantas", recursos.Plantas }, { "Alimentos", recursos.Alimentos }, { "Bebidas", recursos.Bebidas } },
+    }
+    for col, columna in ipairs(columnas) do
+        for i, recurso in ipairs(columna) do
+            Texto(c, p .. "Recurso" .. col .. "_" .. i, columna.x, 330 + (i - 1) * 46, 34, NEGRO, 190, true)
+                :SetText(recurso[1] .. " " .. ValorRecurso(recurso[2]))
+        end
+    end
+end
+
 -- ================= Navegación =================
 
 -- Secciones con contenido, en el orden del Codex (las flechas pasan de una a otra)
 local SECCIONES = {
     { id = "info", contenedor = "Codex_Info", dibujar = DibujarInformacion },
     { id = "caracteristicas", contenedor = "Codex_Caract", dibujar = DibujarCaracteristicas },
+    { id = "inventario", contenedor = "Codex_Inv", dibujar = DibujarInventario },
 }
 
 -- Abre una sección del Codex desde el índice o con las flechas
