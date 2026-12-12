@@ -42,10 +42,10 @@ ValkTablonMisiones = {
     {
         Pagina=2,
         Slot=3,
-        Estilo="",
-        Titulo="",
-        Texto="",
-        Requisitos="",
+        Estilo="Sin Sello",
+        Titulo="titulo tambien",
+        Texto="contenido de mision, contenido de mision, \ncontenido de mision, contenido de mision, \ncontenido de mision,contenido de mision, \ncontenido de mision, \n",
+        Requisitos="Requisito: Ninguno",
     },
     {
         Pagina=3,
