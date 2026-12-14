@@ -188,6 +188,33 @@ local function BotonUsar(i)
     return boton
 end
 
+-- Blasón de la casa debajo de su especialización (solo en "Habilidades de Casa Nobiliaria").
+-- Se dibuja en la parte de abajo de la página donde está la especialización:
+-- casilla 1 = página izquierda, casilla 4 = página derecha
+local CATEGORIA_CASAS = "Habilidades de Casa Nobiliaria"
+local BLASONES = {
+    ["Especialización Cercone"] = "CerconeAddon/Assets/Grimoire/Blasones/Blazon-Completo-Cercone.dds",
+    ["Especialización Indomitus"] = "CerconeAddon/Assets/Grimoire/Blasones/Blazon-Completo-Indomitus.dds",
+    ["Especialización Trevelyan"] = "CerconeAddon/Assets/Grimoire/Blasones/Blazon-Completo-Trevelyan.dds",
+    ["Especialización Vathorian"] = "CerconeAddon/Assets/Grimoire/Blasones/Blazon-Completo-Vathorian.dds",
+}
+local BLASON_TAM = 340                          -- la imagen es 1500x1500 (cuadrada)
+local BLASON_CENTRO_X = { [1] = 418, [4] = 927 } -- centro de cada página sobre el libro (1346x1242)
+local BLASON_CENTRO_Y = 610
+
+-- Crea el blasón de la casilla 1 o 4 la primera vez; las siguientes lo reutiliza
+local function Blason(i)
+    local nombre = "GrimorioBlason" .. i
+    local blason = GetControl(nombre)
+    if not blason then
+        blason = WINDOW_MANAGER:CreateControl(nombre, GetControl("Grimorio"), CT_TEXTURE)
+        blason:SetDimensions(BLASON_TAM, BLASON_TAM)
+        blason:SetAnchor(CENTER, GetControl("Grimorio"), TOPLEFT, BLASON_CENTRO_X[i], BLASON_CENTRO_Y)
+        blason:SetHidden(true)
+    end
+    return blason
+end
+
 -- Deja escrita en el chat de grupo la mecánica de la habilidad, terminando en [OBJETIVO: ---].
 -- Un addon no puede enviar mensajes por sí solo: el jugador cambia [OBJETIVO: ---] y pulsa Enter.
 function ValkAddon.UsarHabilidad(i)
@@ -268,6 +295,12 @@ function ValkAddon.AssignText(item, i)
     -- Asignamos el texto a los controles
     if i == 1 or i == 4 then
         subtitleControl:SetText(item.NombreRama or "")
+        local textura = item.Nombre == CATEGORIA_CASAS and BLASONES[item.NombreRama]
+        if textura then
+            local blason = Blason(i)
+            blason:SetTexture(textura)
+            blason:SetHidden(false)
+        end
     end
     descriptionControl:SetText(description or "")
     valuesControl:SetText(item.Valores or "")
@@ -334,6 +367,11 @@ function ValkAddon.ShowGrimorioPage(title, vista)
         local boton = GetControl("GrimorioUsar" .. j)
         if boton then boton:SetHidden(true) end
         ValkAddon.habilidadesEnPagina[j] = nil
+    end
+    -- Los blasones de la página anterior también se ocultan; AssignText muestra el que toque
+    for _, j in ipairs({ 1, 4 }) do
+        local blason = GetControl("GrimorioBlason" .. j)
+        if blason then blason:SetHidden(true) end
     end
     local subTitle = ""
 
