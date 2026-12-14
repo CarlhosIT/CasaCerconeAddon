@@ -146,6 +146,7 @@ function ValkAddon.OnAddOnLoaded(eventCode, addOnName)
     ValkAddon.CursorDeMano(GetControl(nombre))
   end
   CerrarConEsc()
+  ValkAddon.IniciarPjDelCodex()
 end
 
 function ValkAddon.NB1KeyBindToggle()

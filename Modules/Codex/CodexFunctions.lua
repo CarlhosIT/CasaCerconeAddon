@@ -299,13 +299,15 @@ local SECCIONES = {
     { id = "inventario", contenedor = "Codex_Inv", dibujar = DibujarInventario },
 }
 
--- Personaje que se está viendo: nil es el del jugador; /pjinfo Nombre pone otro
+-- Personaje que se está viendo: nil es el del jugador; /pjinfo Nombre pone otro.
+-- Se recuerda mientras el libro siga abierto (índice, Grimorio o Codex) y se olvida
+-- al cerrarlo del todo
 local pjMostrado = nil
 
--- Abre una sección del Codex. Desde el índice se llama sin otroPj (se ve el tuyo);
--- las flechas y /pjinfo pasan el personaje que se estaba viendo
+-- Abre una sección del Codex. Sin otroPj sigue con el personaje que se estaba viendo
+-- (el de /pjinfo Nombre o, si no hay ninguno, el tuyo)
 function ValkAddon.AbrirSeccionCodex(id, otroPj)
-    pjMostrado = otroPj
+    if otroPj then pjMostrado = otroPj end
     local pj = pjMostrado or PersonajeDelJugador()
     if not pj then
         chat:Print("No se encontró tu personaje en los datos del Codex")
@@ -340,7 +342,7 @@ function ValkAddon.NavegarCodex(direccion)
     for i, seccion in ipairs(SECCIONES) do
         if seccion.id == ValkAddon.seccionCodex then
             local destino = SECCIONES[i + direccion]
-            if destino then ValkAddon.AbrirSeccionCodex(destino.id, pjMostrado) end
+            if destino then ValkAddon.AbrirSeccionCodex(destino.id) end
             return
         end
     end
@@ -377,6 +379,8 @@ function ValkAddon.VerPersonajeEnCodex(nombre)
         pj = ValkPjData[indice]
     elseif not GetControl("Codex"):IsHidden() then
         return ValkAddon.CerrarCodex()
+    else
+        pjMostrado = nil -- /pjinfo solo o el atajo: vuelve a tu propia ficha
     end
 
     -- Si el libro estaba abierto en el índice o en el Grimorio, se cambia a la ficha en el mismo sitio
@@ -387,4 +391,24 @@ function ValkAddon.VerPersonajeEnCodex(nombre)
     end
     ValkAddon.AbrirSeccionCodex("info", pj)
     SetGameCameraUIMode(true)
+end
+
+-- Al cerrar el libro del todo (no queda abierto ni el índice, ni el Grimorio, ni el Codex)
+-- se olvida el personaje de /pjinfo. Se espera un momento porque al pasar de una página
+-- a otra se oculta una antes de mostrar la siguiente
+local PAGINAS_LIBRO = { "GrimorioIndice", "Grimorio", "Codex" }
+
+local function OlvidarPjSiSeCerroElLibro()
+    zo_callLater(function()
+        for _, nombre in ipairs(PAGINAS_LIBRO) do
+            if not GetControl(nombre):IsHidden() then return end
+        end
+        pjMostrado = nil
+    end, 1)
+end
+
+function ValkAddon.IniciarPjDelCodex()
+    for _, nombre in ipairs(PAGINAS_LIBRO) do
+        GetControl(nombre):SetHandler("OnHide", OlvidarPjSiSeCerroElLibro, "ValkPjMostrado")
+    end
 end
