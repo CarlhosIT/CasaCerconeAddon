@@ -690,10 +690,10 @@ ValkGrimoireData = {
     {
         Z="11",
         Nombre="Habilidades de Casa Nobiliaria",
-        NombreRama="Especialización Direnni",
+        NombreRama="Especialización Vathorian",
         Orden="10",
-        Descripcion="",
-        Valores="",
+        Descripcion="Descarga Espectral: Tu próximo ataque físico lanza 1d3 de esferas de energía arcana al oponente, se pueden distribuir entre varios oponentes en caso que haya mas de uno.",
+        Valores="Acción adicional Élite, Próximo ataque físico se replica en 1d3 enemigos, o se acumulan en el mismo, 1 uso al día,",
     },
     {
         Z="12",
